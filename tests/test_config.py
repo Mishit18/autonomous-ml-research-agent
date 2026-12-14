@@ -6,7 +6,7 @@ from experimentforge.config import Settings
 
 def test_safe_defaults_are_offline() -> None:
     settings = Settings(_env_file=None)
-    assert settings.provider == "mock"
+    assert settings.provider == "ollama"
     assert settings.hosted_enabled is False
 
 

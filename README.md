@@ -7,8 +7,9 @@ winning run, and produces claims linked to artifacts.
 
 The project is local-first, requires no private data, and is not a cybersecurity product.
 Experiment workers are deliberately restricted to approved per-run workspaces and execute without
-network access. The default reasoning provider is deterministic and offline; Ollama is the local
-runtime target. Hosted providers are optional, disabled by default, and capped at a lifetime $5.
+network access. Ollama is the local reasoning default, while CI explicitly uses the deterministic
+offline mock. Hosted providers are optional, disabled
+by default, and capped at a lifetime $5.
 
 ## Current status
 

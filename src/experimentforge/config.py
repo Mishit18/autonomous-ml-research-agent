@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     env: Literal["development", "test", "production"] = "development"
-    provider: Literal["mock", "ollama", "hosted"] = "mock"
+    provider: Literal["mock", "ollama", "hosted"] = "ollama"
     hosted_enabled: bool = False
     hosted_lifetime_budget_usd: float = Field(default=5.0, ge=0, le=5)
     hosted_api_key: SecretStr | None = None

@@ -48,6 +48,10 @@ The control-plane lifecycle is implemented as a typed, SQLite-checkpointed LangG
 Its bounded transitions, recovery behavior, approvals, controls, and audit contract are described
 in [`agent-workflow.md`](agent-workflow.md).
 
+Reasoning is provider-neutral: Ollama is the loopback-only local default, CI uses a deterministic
+mock, and hosted inference is fail-closed behind enablement, a key, an injected transport, atomic
+pre-call reservation, and the USD 5 lifetime ledger. See [`providers.md`](providers.md).
+
 ## Optimization and experiment tracking
 
 Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed

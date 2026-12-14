@@ -1,5 +1,5 @@
 environment: development
-provider: mock
+provider: ollama
 hosted:
   enabled: false
   lifetime_budget_usd: 5.00
