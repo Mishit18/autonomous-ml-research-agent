@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pandas as pd
 import pytest
@@ -8,9 +9,17 @@ import pytest
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import TaskType
+from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.execution.sandbox import (
+    DockerWorkerRunner,
+    IsolatedExperimentEngine,
+    WorkerOutcome,
+    WorkerRequest,
+)
 from experimentforge.research.benchmark import (
     BenchmarkProtocol,
     BenchmarkRunner,
+    replay_benchmark_champions,
     validate_benchmark_freeze,
     verify_benchmark_evidence,
 )
@@ -159,6 +168,80 @@ def test_locked_benchmark_rejects_native_engine(tmp_path: Path) -> None:
             output_root=tmp_path / "benchmark",
             protocol=BenchmarkProtocol(partition="locked"),
         )
+
+
+def test_locked_champion_replay_is_isolated_exact_and_resumable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    development = loaded_task()
+    entry = development.entry.model_copy(update={"benchmark_split": "locked"})
+    task = LoadedTask(entry, development.features, development.target, development.splits)
+    manifest = DatasetManifest(entries=(entry,))
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+
+    def run_worker(worker_request: WorkerRequest, **kwargs: object) -> WorkerOutcome:
+        output_root = kwargs["output_root"]
+        assert isinstance(output_root, Path)
+        ExperimentEngine(output_root).execute(
+            worker_request.spec, task, max_splits=worker_request.max_splits
+        )
+        return WorkerOutcome(
+            container_name="bounded-worker",
+            exit_code=0,
+            timed_out=False,
+            stdout="ok",
+            stderr="",
+        )
+
+    runner.run.side_effect = run_worker
+    benchmark_root = tmp_path / "benchmark"
+    engine = IsolatedExperimentEngine(
+        benchmark_root / "workspaces",
+        runner=runner,
+        manifest_file=manifest_path,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+    )
+    monkeypatch.setattr("experimentforge.research.benchmark.load_task", lambda *_: task)
+    protocol = BenchmarkProtocol(
+        partition="locked",
+        max_splits=1,
+        trials_per_family=1,
+        study_timeout_seconds=30,
+        paired_bootstrap_samples=200,
+        task_bootstrap_samples=1_000,
+        candidate_families=("linear",),
+    )
+    benchmark = BenchmarkRunner(
+        manifest=manifest,
+        cache_root=cache,
+        output_root=benchmark_root,
+        protocol=protocol,
+        engine=engine,
+    ).run()
+    assert benchmark.completed_tasks == 1
+    first = replay_benchmark_champions(
+        benchmark_root,
+        manifest=manifest,
+        cache_root=cache,
+        engine=engine,
+    )
+    calls_after_first = runner.run.call_count
+    second = replay_benchmark_champions(
+        benchmark_root,
+        manifest=manifest,
+        cache_root=cache,
+        engine=engine,
+    )
+    assert first.passed
+    assert first.agreement_rate == 1.0
+    assert first.outcomes[0].replay.max_absolute_delta == 0.0
+    assert second == first
+    assert runner.run.call_count == calls_after_first
 
 
 def test_locked_benchmark_freeze_validates_all_pinned_inputs() -> None:
