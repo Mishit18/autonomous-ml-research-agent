@@ -1,0 +1,12 @@
+environment: development
+provider: mock
+hosted:
+  enabled: false
+  lifetime_budget_usd: 5.00
+execution:
+  max_parallel_gpu_jobs: 1
+  worker_network: none
+  default_cpu_cores: 4
+  default_memory_gb: 8
+  default_timeout_seconds: 7200
+
