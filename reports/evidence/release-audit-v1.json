@@ -77,7 +77,7 @@
         "reports/evidence/operational-tracking/tracking-v1.json"
       ],
       "name": "operational_mlflow_tracking",
-      "observed": "matched=5/5",
+      "observed": "matched=5/5, zero_cost=5",
       "passed": true
     },
     {

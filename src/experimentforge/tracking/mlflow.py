@@ -88,6 +88,7 @@ class MLflowTracker:
         metrics = [
             Metric("mean_score", record.mean_score, timestamp, 0),
             Metric("std_score", record.std_score, timestamp, 0),
+            Metric("hosted_cost_usd", 0.0, timestamp, 0),
         ]
         metrics.extend(
             Metric("fold_score", float(fold["score"]), timestamp, index)
@@ -117,6 +118,7 @@ class MLflowTracker:
         run_id = str(run.info.run_id)
         self.client.log_batch(
             run_id,
+            metrics=[Metric("hosted_cost_usd", 0.0, int(time.time() * 1_000), 0)],
             params=self._parameters(spec),
             tags=[
                 RunTag("experimentforge.error_type", type(error).__name__),

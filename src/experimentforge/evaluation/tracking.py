@@ -21,6 +21,7 @@ class TrackedRunEvidence(BaseModel):
     metric: str
     mean_score: float
     std_score: float
+    hosted_cost_usd: float
     experiment_id_matches: bool
     metrics_match: bool
     model_family_matches: bool
@@ -38,6 +39,7 @@ class TrackingEvidenceReport(BaseModel):
     matched_experiment_ids: int
     matched_metrics: int
     matched_model_families: int
+    zero_cost_runs: int
     runs: tuple[TrackedRunEvidence, ...]
     passed: bool
 
@@ -61,7 +63,7 @@ def evaluate_operational_tracking(
         [] if experiment is None else client.search_runs([experiment.experiment_id])
     )
     tracking_ids = [record.tracking_run_id for _relative, record in records]
-    finished = matched_ids = matched_metrics = matched_families = 0
+    finished = matched_ids = matched_metrics = matched_families = zero_cost = 0
     evidence = []
     for relative, record in records:
         if record.tracking_run_id is None:
@@ -79,6 +81,7 @@ def evaluate_operational_tracking(
         matched_ids += id_matches
         matched_metrics += metrics_match
         matched_families += family_matches
+        zero_cost += run.data.metrics.get("hosted_cost_usd") == 0.0
         evidence.append(
             TrackedRunEvidence(
                 workspace=relative,
@@ -89,6 +92,7 @@ def evaluate_operational_tracking(
                 metric=record.metric,
                 mean_score=record.mean_score,
                 std_score=record.std_score,
+                hosted_cost_usd=float(run.data.metrics.get("hosted_cost_usd", -1)),
                 experiment_id_matches=id_matches,
                 metrics_match=metrics_match,
                 model_family_matches=family_matches,
@@ -105,6 +109,7 @@ def evaluate_operational_tracking(
         and matched_ids == count
         and matched_metrics == count
         and matched_families == count
+        and zero_cost == count
     )
     return TrackingEvidenceReport(
         experiment_name=experiment_name,
@@ -115,6 +120,7 @@ def evaluate_operational_tracking(
         matched_experiment_ids=matched_ids,
         matched_metrics=matched_metrics,
         matched_model_families=matched_families,
+        zero_cost_runs=zero_cost,
         runs=tuple(evidence),
         passed=passed,
     )

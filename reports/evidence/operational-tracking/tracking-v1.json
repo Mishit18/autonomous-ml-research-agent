@@ -9,6 +9,7 @@
     {
       "experiment_id": "88864cf2-f34e-4cbb-99e1-d747a9704f0b",
       "experiment_id_matches": true,
+      "hosted_cost_usd": 0.0,
       "mean_score": 6.84979777949128,
       "metric": "rmse",
       "metrics_match": true,
@@ -22,6 +23,7 @@
     {
       "experiment_id": "3855a5ee-cc23-41ce-ae45-09ead6568e6e",
       "experiment_id_matches": true,
+      "hosted_cost_usd": 0.0,
       "mean_score": 4.687489955912394,
       "metric": "rmse",
       "metrics_match": true,
@@ -35,6 +37,7 @@
     {
       "experiment_id": "fce08a18-b9d6-49a0-bf78-9f9737fb7a5d",
       "experiment_id_matches": true,
+      "hosted_cost_usd": 0.0,
       "mean_score": 1.5225987144850373,
       "metric": "rmse",
       "metrics_match": true,
@@ -48,6 +51,7 @@
     {
       "experiment_id": "792f86e9-9cee-4cd7-82a7-215214a9fe75",
       "experiment_id_matches": true,
+      "hosted_cost_usd": 0.0,
       "mean_score": 1.3153001872677148,
       "metric": "rmse",
       "metrics_match": true,
@@ -61,6 +65,7 @@
     {
       "experiment_id": "fae9a0bc-1f28-4a7e-9bff-2c6038972598",
       "experiment_id_matches": true,
+      "hosted_cost_usd": 0.0,
       "mean_score": 1.3153001872677148,
       "metric": "rmse",
       "metrics_match": true,
@@ -75,5 +80,6 @@
   "schema_version": 1,
   "tracking_runs": 5,
   "unique_tracking_ids": 5,
-  "workspace_runs": 5
+  "workspace_runs": 5,
+  "zero_cost_runs": 5
 }

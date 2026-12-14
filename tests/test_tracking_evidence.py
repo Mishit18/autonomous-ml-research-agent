@@ -24,6 +24,7 @@ def test_tracking_evidence_cross_verifies_workspace_and_mlflow(tmp_path: Path) -
     assert report.workspace_runs == report.tracking_runs == 1
     assert report.finished_runs == report.matched_experiment_ids == 1
     assert report.matched_metrics == report.matched_model_families == 1
+    assert report.zero_cost_runs == 1
 
 
 def test_tracking_evidence_fails_closed_for_missing_experiment(tmp_path: Path) -> None:

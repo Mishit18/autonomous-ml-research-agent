@@ -130,7 +130,8 @@ and confirms all resource ceilings.
 against its local MLflow-compatible store. All five isolated runs (two baselines, two challengers,
 and the champion replay) are finished, have unique tracking IDs, and match their digest-verified
 workspace experiment IDs, model families, means, and standard deviations. The detailed per-run
-export makes the evidence inspectable without committing the transient SQLite control database.
+export also verifies a directly tracked hosted cost of USD `0` for all five runs, and makes the
+evidence inspectable without committing the transient SQLite control database.
 
 `release-audit-v1.json` is the final repository-level evidence index. It passes all 14 locally
 machine-checkable gates and records the exact manifest, evaluation, benchmark, replay, boundary,

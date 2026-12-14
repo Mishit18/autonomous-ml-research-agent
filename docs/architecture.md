@@ -91,7 +91,8 @@ The isolated operational engine performs tracking in the control plane after ver
 publishing worker artifacts. It writes the tracking run ID back to the local run manifest, backfills
 an interrupted registration during recovery, and uses experiment-ID deduplication to avoid creating
 duplicate MLflow runs across a crash window. Failed workers are registered without publishing their
-staging output.
+staging output. Completed and failed release-evidence runs record `hosted_cost_usd=0` directly in
+MLflow; hosted reasoning remains disabled for the release.
 
 Candidate comparisons operate on identical `(repeat, fold)` pairs. Metric direction is normalized so
 positive deltas always favor the challenger, and seeded paired bootstrap intervals distinguish a

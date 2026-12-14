@@ -204,8 +204,12 @@ def audit_release_repository(
         "operational_mlflow_tracking",
         tracking.get("passed") is True
         and tracking.get("workspace_runs") == tracking.get("tracking_runs") == 5
-        and tracking.get("matched_metrics") == 5,
-        f"matched={tracking.get('matched_metrics')}/{tracking.get('workspace_runs')}",
+        and tracking.get("matched_metrics") == 5
+        and tracking.get("zero_cost_runs") == 5,
+        (
+            f"matched={tracking.get('matched_metrics')}/{tracking.get('workspace_runs')}, "
+            f"zero_cost={tracking.get('zero_cost_runs')}"
+        ),
         tracking_path,
     )
 

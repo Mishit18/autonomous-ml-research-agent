@@ -23,6 +23,7 @@ def test_mlflow_tracker_records_metrics_parameters_and_artifacts(tmp_path: Path)
     assert run.info.status == "FINISHED"
     assert run.data.params["model_family"] == "random_forest"
     assert run.data.metrics["mean_score"] == record.mean_score
+    assert run.data.metrics["hosted_cost_usd"] == 0.0
     assert run.data.tags["mlflow.parentRunId"] == parent_run_id
     parent = tracker.client.get_run(parent_run_id)
     assert parent.info.status == "FINISHED"
@@ -58,3 +59,4 @@ def test_mlflow_tracker_records_failed_run(tmp_path: Path, monkeypatch: pytest.M
     assert len(runs) == 1
     assert runs[0].info.status == "FAILED"
     assert runs[0].data.tags["experimentforge.error_type"] == "RuntimeError"
+    assert runs[0].data.metrics["hosted_cost_usd"] == 0.0
