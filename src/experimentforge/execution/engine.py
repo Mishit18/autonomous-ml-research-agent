@@ -110,10 +110,6 @@ class ExperimentEngine:
             mismatches.append("sha256")
         if mismatches:
             raise ExecutionPolicyError(f"specification does not match loaded task: {mismatches}")
-        if spec.model_family == "mlp":
-            raise ExecutionPolicyError(
-                "PyTorch MLP execution is not enabled in this engine version"
-            )
 
     def execute(
         self,
@@ -126,13 +122,16 @@ class ExperimentEngine:
         self._validate_task(spec, task)
         workspace = self._workspace(spec.workspace)
         spec_payload = spec.model_dump(mode="json")
+        packages = {
+            name: version(name) for name in ("numpy", "pandas", "scikit-learn", "scipy")
+        }
+        if spec.model_family == "mlp":
+            packages["torch"] = version("torch")
         provenance: dict[str, Any] = {
             "experimentforge_version": __version__,
             "python": sys.version,
             "platform": platform.platform(),
-            "packages": {
-                name: version(name) for name in ("numpy", "pandas", "scikit-learn", "scipy")
-            },
+            "packages": packages,
             "dataset": {
                 "task_id": task.entry.task_id,
                 "source_sha256": task.entry.source_sha256,
@@ -147,10 +146,11 @@ class ExperimentEngine:
             with threadpool_limits(limits=spec.resources.cpu_cores):
                 result = run_baseline(
                     task,
-                    spec.model_family,  # type: ignore[arg-type]
+                    spec.model_family,
                     seed=spec.seed,
                     max_splits=max_splits,
                     parameters=spec.model_parameters,
+                    use_gpu=spec.use_gpu,
                 )
             if result.metric != spec.primary_metric:
                 raise ExecutionPolicyError(

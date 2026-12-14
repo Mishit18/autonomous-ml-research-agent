@@ -26,8 +26,8 @@ policy exceptions, constructs shell commands, or writes outside the approved wor
 ## Typed experiment compiler
 
 An `ExperimentSpec` is validated before fitting. Model families have separate bounded parameter
-schemas; unknown keys and out-of-range values fail closed. The compiler currently supports dummy,
-linear, Random Forest, Extra Trees, and histogram gradient boosting pipelines.
+schemas; unknown keys and out-of-range values fail closed. The compiler supports dummy, linear,
+Random Forest, Extra Trees, histogram gradient boosting, and bounded PyTorch MLP pipelines.
 
 Each run receives a new workspace under the configured root and atomically writes:
 
@@ -55,6 +55,11 @@ external tracking service.
 Candidate comparisons operate on identical `(repeat, fold)` pairs. Metric direction is normalized so
 positive deltas always favor the challenger, and seeded paired bootstrap intervals distinguish a
 clear improvement from an inconclusive score difference.
+
+The optional PyTorch backend provides a bounded tabular MLP. Its typed contract caps layer count,
+width, epochs, batch size, dropout, weight decay, and patience. CPU is the default; CUDA requires an
+explicit request, and a process-wide semaphore permits only one GPU fit at a time. Seeded,
+single-process data loading keeps locked evaluation reproducible.
 
 ## Trust boundaries
 

@@ -218,6 +218,7 @@ def execute_experiment(
     workspace: str,
     parameters: str = typer.Option("{}", help="JSON object of bounded model parameters"),
     max_splits: int | None = typer.Option(None, min=1),
+    use_gpu: bool = typer.Option(False, help="Use CUDA for the bounded MLP only"),
     manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
     cache: Path = Path("data/cache"),
     workspace_root: Path = Path("artifacts/workspaces"),
@@ -236,6 +237,7 @@ def execute_experiment(
         primary_metric=_primary_metric(entry.task_type),  # type: ignore[arg-type]
         model_family=family,  # type: ignore[arg-type]
         model_parameters=decoded_parameters,
+        use_gpu=use_gpu,
         workspace=workspace,
     )
     engine = ExperimentEngine(workspace_root, _tracker(mlflow_database, mlflow_artifacts))

@@ -98,6 +98,9 @@ class MLPParameters(BaseModel):
     dropout: Annotated[float, Field(ge=0, lt=0.9)] = 0.1
     learning_rate: Annotated[float, Field(gt=0, le=0.1)] = 0.001
     max_epochs: Annotated[int, Field(ge=1, le=500)] = 100
+    batch_size: Annotated[int, Field(ge=8, le=4_096)] = 256
+    weight_decay: Annotated[float, Field(ge=0, le=1)] = 0.0001
+    patience: Annotated[int, Field(ge=1, le=100)] = 10
 
 
 PARAMETER_MODELS: dict[str, type[BaseModel]] = {

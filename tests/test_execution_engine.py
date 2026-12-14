@@ -88,9 +88,22 @@ def test_engine_rejects_reused_workspace_and_dataset_mismatch(tmp_path: Path) ->
         engine.execute(bad, task)
 
 
-def test_engine_rejects_unimplemented_mlp(tmp_path: Path) -> None:
-    with pytest.raises(ExecutionPolicyError, match="MLP"):
-        ExperimentEngine(tmp_path).execute(specification("mlp", "mlp"), loaded_task())
+def test_engine_executes_bounded_mlp(tmp_path: Path) -> None:
+    pytest.importorskip("torch")
+    spec = specification("mlp", "mlp").model_copy(
+        update={
+            "model_parameters": {
+                "hidden_width": 8,
+                "hidden_layers": 1,
+                "max_epochs": 2,
+                "batch_size": 8,
+                "patience": 1,
+            }
+        }
+    )
+    result = ExperimentEngine(tmp_path).execute(spec, loaded_task())
+    assert result.status == "completed"
+    assert result.model_family == "mlp"
 
 
 def test_engine_persists_failure_evidence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

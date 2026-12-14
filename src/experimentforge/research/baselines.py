@@ -29,7 +29,9 @@ from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.domain.models import TaskType
 
-ModelFamily = Literal["dummy", "linear", "random_forest", "extra_trees", "hist_gradient_boosting"]
+ModelFamily = Literal[
+    "dummy", "linear", "random_forest", "extra_trees", "hist_gradient_boosting", "mlp"
+]
 ParameterValue = int | float | str | bool | None
 
 
@@ -66,9 +68,9 @@ def _preprocessor(features: pd.DataFrame, family: ModelFamily) -> ColumnTransfor
     numeric = list(features.select_dtypes(include="number").columns)
     categorical = [column for column in features.columns if column not in numeric]
     numeric_steps: list[tuple[str, BaseEstimator]] = [("imputer", SimpleImputer(strategy="median"))]
-    if family == "linear":
+    if family in {"linear", "mlp"}:
         numeric_steps.append(("scaler", StandardScaler()))
-    dense_histogram = family == "hist_gradient_boosting"
+    dense_histogram = family in {"hist_gradient_boosting", "mlp"}
     return ColumnTransformer(
         transformers=[
             ("numeric", Pipeline(numeric_steps), numeric),
@@ -98,6 +100,7 @@ def _model(
     family: ModelFamily,
     seed: int,
     parameters: dict[str, ParameterValue],
+    use_gpu: bool = False,
 ) -> BaseEstimator:
     regression = task_type == TaskType.REGRESSION
     if task_type == TaskType.REGRESSION:
@@ -147,6 +150,22 @@ def _model(
             if regression
             else HistGradientBoostingClassifier(**histogram_arguments)
         )
+    if family == "mlp":
+        from experimentforge.research.mlp import BoundedTorchMLP
+
+        return BoundedTorchMLP(
+            task_type=task_type,
+            hidden_width=int(_parameter(parameters, "hidden_width", 128)),
+            hidden_layers=int(_parameter(parameters, "hidden_layers", 2)),
+            dropout=float(_parameter(parameters, "dropout", 0.1)),
+            learning_rate=float(_parameter(parameters, "learning_rate", 0.001)),
+            max_epochs=int(_parameter(parameters, "max_epochs", 100)),
+            batch_size=int(_parameter(parameters, "batch_size", 256)),
+            weight_decay=float(_parameter(parameters, "weight_decay", 0.0001)),
+            patience=int(_parameter(parameters, "patience", 10)),
+            seed=seed,
+            use_gpu=use_gpu,
+        )
     raise ValueError(f"unsupported model family: {family}")
 
 
@@ -169,13 +188,14 @@ def _evaluate_fold(
     family: ModelFamily,
     seed: int,
     parameters: dict[str, ParameterValue],
+    use_gpu: bool,
 ) -> tuple[str, bool, FoldResult]:
     train_indices = list(split.train_indices)
     test_indices = list(split.test_indices)
     pipeline = Pipeline(
         [
             ("preprocessor", _preprocessor(task.features, family)),
-            ("model", _model(task.entry.task_type, family, seed, parameters)),
+            ("model", _model(task.entry.task_type, family, seed, parameters, use_gpu)),
         ]
     )
     started = time.perf_counter()
@@ -217,6 +237,7 @@ def run_baseline(
     seed: int = 42,
     max_splits: int | None = None,
     parameters: dict[str, ParameterValue] | None = None,
+    use_gpu: bool = False,
 ) -> BaselineResult:
     if max_splits is not None and max_splits < 1:
         raise ValueError("max_splits must be positive")
@@ -228,7 +249,9 @@ def run_baseline(
     chosen_splits = task.splits[:max_splits] if max_splits is not None else task.splits
     normalized_parameters = parameters or {}
     evaluated = [
-        _evaluate_fold(task, target, split, family, seed + index, normalized_parameters)
+        _evaluate_fold(
+            task, target, split, family, seed + index, normalized_parameters, use_gpu
+        )
         for index, split in enumerate(chosen_splits)
     ]
     metrics = {item[0] for item in evaluated}

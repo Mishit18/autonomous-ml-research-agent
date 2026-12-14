@@ -32,6 +32,8 @@ results, artifact digests, and run records produced by the allowlisted compiler.
   linear pipeline; this negative outcome is intentionally retained.
 - Histogram gradient boosting on task 361235 scores 1.9774 RMSE, improving over the 4.8697 linear
   result on the same official fold.
+- The bounded PyTorch CPU smoke run on task 361235 scores 27.1479 RMSE after ten epochs. This
+  deliberately retained negative result validates execution and replay plumbing, not superiority.
 - Independent replays of both configurations produced a score delta of exactly 0.0.
 
 ## Bounded optimization evidence
