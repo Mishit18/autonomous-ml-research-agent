@@ -45,6 +45,7 @@ experimentforge execute-isolated 361235 linear airfoil-isolated artifacts/isolat
 experimentforge agent-start 361235 "Improve validated regression performance reproducibly."
 experimentforge export-report report.json reports/evidence reports/generated/model-card
 experimentforge compare-runs baseline.json challenger.json comparison.json
+experimentforge benchmark-run development
 experimentforge evaluate-locked
 experimentforge-api
 python -m streamlit run src/experimentforge/ui.py

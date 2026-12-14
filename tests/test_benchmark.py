@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from experimentforge.data.loader import LoadedTask, OfficialSplit
+from experimentforge.data.openml import DatasetManifest, ManifestEntry
+from experimentforge.domain.models import TaskType
+from experimentforge.research.benchmark import BenchmarkProtocol, BenchmarkRunner
+
+
+def loaded_task() -> LoadedTask:
+    entry = ManifestEntry(
+        suite="OpenML-CC18",
+        suite_id=99,
+        task_id=7,
+        task_type=TaskType.BINARY,
+        dataset_id=17,
+        dataset_name="tiny",
+        dataset_version=1,
+        target="class",
+        license="Public",
+        source_url="https://openml.org/data/17",
+        source_sha256="a" * 64,
+        split_url="https://openml.org/split/7",
+        split_sha256="b" * 64,
+        rows=20,
+        features=2,
+        cached_total_columns=3,
+        schema_sha256="c" * 64,
+        missing_percent=0,
+        symbolic_features=1,
+        classes=2,
+        selection_rank=1,
+        suite_selection_rank=1,
+        benchmark_split="development",
+    )
+    features = pd.DataFrame({"x": range(20), "kind": ["a", "b"] * 10})
+    target = pd.Series(["no", "yes"] * 10)
+    split = OfficialSplit(0, 0, tuple(range(16)), tuple(range(16, 20)))
+    return LoadedTask(entry, features, target, (split,))
+
+
+def test_benchmark_is_resumable_normalized_and_evidence_backed(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    task = loaded_task()
+    manifest = DatasetManifest(entries=(task.entry,))
+    monkeypatch.setattr("experimentforge.research.benchmark.load_task", lambda *_: task)  # type: ignore[attr-defined]
+    protocol = BenchmarkProtocol(
+        partition="development",
+        max_splits=1,
+        trials_per_family=1,
+        study_timeout_seconds=30,
+        paired_bootstrap_samples=200,
+        task_bootstrap_samples=1_000,
+        candidate_families=("hist_gradient_boosting",),
+    )
+    runner = BenchmarkRunner(
+        manifest=manifest,
+        cache_root=tmp_path / "cache",
+        output_root=tmp_path / "benchmark",
+        protocol=protocol,
+    )
+    first = runner.run()
+    second = runner.run()
+    assert first.completed_tasks == 1
+    assert not first.failures
+    assert first.protocol_sha256 == protocol.sha256
+    assert first.tasks[0].candidates[0].family == "hist_gradient_boosting"
+    assert second.tasks[0] == first.tasks[0]
+    assert (tmp_path / "benchmark" / "summary.json").is_file()
+    assert (tmp_path / "benchmark" / "tasks" / "task-7.json").is_file()
+
+
+def test_benchmark_records_task_failures_without_losing_summary(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    task = loaded_task()
+    manifest = DatasetManifest(entries=(task.entry,))
+
+    def fail(*_args: object) -> None:
+        raise RuntimeError("controlled load failure")
+
+    monkeypatch.setattr("experimentforge.research.benchmark.load_task", fail)  # type: ignore[attr-defined]
+    summary = BenchmarkRunner(
+        manifest=manifest,
+        cache_root=tmp_path / "cache",
+        output_root=tmp_path / "benchmark",
+        protocol=BenchmarkProtocol(
+            partition="development",
+            max_splits=1,
+            trials_per_family=1,
+            task_bootstrap_samples=1_000,
+        ),
+    ).run()
+    assert summary.completed_tasks == 0
+    assert summary.failures[0].message == "controlled load failure"
+    assert (tmp_path / "benchmark" / "summary.json").is_file()

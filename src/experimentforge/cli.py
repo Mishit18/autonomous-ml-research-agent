@@ -38,6 +38,7 @@ from experimentforge.execution.sandbox import DockerWorkerPolicy, DockerWorkerRu
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
+from experimentforge.research.benchmark import BenchmarkProtocol, BenchmarkRunner
 from experimentforge.research.comparison import compare_results, result_from_mapping
 from experimentforge.research.profiling import detect_split_overlap, profile_data
 from experimentforge.tracking.mlflow import MLflowTracker
@@ -453,6 +454,36 @@ def compare_runs(
     )
     _write_json(output, comparison.model_dump(mode="json"))
     typer.echo(comparison.model_dump_json(indent=2))
+
+
+@app.command("benchmark-run")
+def benchmark_run(
+    partition: str = typer.Argument(..., help="development or locked"),
+    output_root: Path = Path("artifacts/benchmarks/benchmark-v1"),
+    max_splits: int = typer.Option(3, min=1, max=100),
+    trials_per_family: int = typer.Option(4, min=1, max=100),
+    study_timeout_seconds: int = typer.Option(1_800, min=10, max=86_400),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+) -> None:
+    """Run or resume the fixed sequential multi-task benchmark protocol."""
+    if partition not in {"development", "locked"}:
+        raise typer.BadParameter("partition must be development or locked")
+    protocol = BenchmarkProtocol(
+        partition=partition,  # type: ignore[arg-type]
+        max_splits=max_splits,
+        trials_per_family=trials_per_family,
+        study_timeout_seconds=study_timeout_seconds,
+    )
+    summary = BenchmarkRunner(
+        manifest=_read_manifest(manifest_path),
+        cache_root=cache,
+        output_root=output_root / partition,
+        protocol=protocol,
+    ).run()
+    typer.echo(summary.model_dump_json(indent=2, exclude={"tasks"}))
+    if summary.failures:
+        raise typer.Exit(code=1)
 
 
 @app.command("evaluate-locked")

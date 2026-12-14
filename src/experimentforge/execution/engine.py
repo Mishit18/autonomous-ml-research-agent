@@ -110,6 +110,26 @@ class ExperimentEngine:
         destination.mkdir(parents=True, exist_ok=True)
         return destination
 
+    def verify_workspace(self, relative: str) -> RunRecord:
+        workspace = (self.workspace_root / relative).resolve()
+        if not workspace.is_relative_to(self.workspace_root) or not workspace.is_dir():
+            raise ExecutionPolicyError("workspace is outside the configured root or missing")
+        run_path = workspace / "run.json"
+        if not run_path.is_file():
+            raise ExecutionPolicyError("run manifest is missing")
+        run = RunRecord.model_validate_json(run_path.read_text(encoding="utf-8"))
+        for artifact in run.artifacts:
+            path = (workspace / artifact.path).resolve()
+            if not path.is_relative_to(workspace) or not path.is_file():
+                raise ExecutionPolicyError(
+                    f"source artifact is missing or unsafe: {artifact.path}"
+                )
+            payload = path.read_bytes()
+            actual_digest = hashlib.sha256(payload).hexdigest()
+            if len(payload) != artifact.bytes or actual_digest != artifact.sha256:
+                raise ExecutionPolicyError(f"source artifact digest mismatch: {artifact.path}")
+        return run
+
     @staticmethod
     def _validate_task(spec: ExperimentSpec, task: LoadedTask) -> None:
         entry = task.entry
@@ -236,20 +256,7 @@ class ExperimentEngine:
         if tolerance < 0:
             raise ValueError("replay tolerance cannot be negative")
         source = (self.workspace_root / source_workspace).resolve()
-        if not source.is_relative_to(self.workspace_root) or not source.is_dir():
-            raise ExecutionPolicyError("source workspace is outside the configured root or missing")
-        run_path = source / "run.json"
-        if not run_path.is_file():
-            raise ExecutionPolicyError("source run manifest is missing")
-        source_run = RunRecord.model_validate_json(run_path.read_text(encoding="utf-8"))
-        for artifact in source_run.artifacts:
-            path = (source / artifact.path).resolve()
-            if not path.is_relative_to(source) or not path.is_file():
-                raise ExecutionPolicyError(f"source artifact is missing or unsafe: {artifact.path}")
-            payload = path.read_bytes()
-            actual_digest = hashlib.sha256(payload).hexdigest()
-            if len(payload) != artifact.bytes or actual_digest != artifact.sha256:
-                raise ExecutionPolicyError(f"source artifact digest mismatch: {artifact.path}")
+        source_run = self.verify_workspace(source_workspace)
         source_spec = ExperimentSpec.model_validate_json(
             (source / "spec.json").read_text(encoding="utf-8")
         )

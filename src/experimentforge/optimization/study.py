@@ -31,6 +31,8 @@ class TrialSummary(BaseModel):
     state: str
     score: float | None
     parameters: dict[str, Any]
+    experiment_id: str | None = None
+    workspace: str | None = None
 
 
 class StudySummary(BaseModel):
@@ -186,6 +188,8 @@ class OptunaStudyRunner:
                     state=trial.state.name.lower(),
                     score=trial.value,
                     parameters=trial.params,
+                    experiment_id=trial.user_attrs.get("experiment_id"),
+                    workspace=trial.user_attrs.get("workspace"),
                 )
                 for trial in study.trials
             ),

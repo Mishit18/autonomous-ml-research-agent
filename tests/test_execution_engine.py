@@ -70,6 +70,7 @@ def test_engine_writes_hashed_replay_artifacts(tmp_path: Path) -> None:
     assert replay.replay_experiment_id != replay.source_experiment_id
     assert (tmp_path / "replay" / "replay.json").is_file()
     assert (tmp_path / "first" / "run.json").is_file()
+    assert engine.verify_workspace("first") == first
     assert {artifact.path for artifact in first.artifacts} == {
         "spec.json",
         "provenance.json",
