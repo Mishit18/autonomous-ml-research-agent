@@ -25,10 +25,11 @@ jobs:
           EXPERIMENTFORGE_PROVIDER: mock
       - run: experimentforge validate-manifest
       - run: experimentforge evaluate-locked --output artifacts/evaluation/locked-v1-summary.json
+      - run: experimentforge evaluate-repair-ablation --output artifacts/evaluation/repair-ablation-v1.json
       - uses: actions/upload-artifact@v4
         with:
           name: locked-v1-evaluation
-          path: artifacts/evaluation/locked-v1-summary.json
+          path: artifacts/evaluation/*.json
           if-no-files-found: error
           retention-days: 30
 

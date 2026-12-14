@@ -32,7 +32,7 @@ from experimentforge.domain.models import (
     ExperimentSpec,
     TaskType,
 )
-from experimentforge.evaluation.suite import evaluate_suite
+from experimentforge.evaluation.suite import evaluate_repair_ablation, evaluate_suite
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import (
     DockerWorkerPolicy,
@@ -520,6 +520,23 @@ def evaluate_locked(
     _write_json(output, summary.model_dump(mode="json"))
     typer.echo(summary.model_dump_json(indent=2, exclude={"results"}))
     if summary.passed != summary.total:
+        raise typer.Exit(code=1)
+
+
+@app.command("evaluate-repair-ablation")
+def evaluate_repair_ablation_command(
+    manifest: Path = Path("data/evaluation/manifest-v1.json"),
+    output: Path = Path("artifacts/evaluation/repair-ablation-v1.json"),
+    bootstrap_samples: int = typer.Option(10_000, min=1_000, max=100_000),
+    seed: int = typer.Option(42, min=0),
+) -> None:
+    """Compare diagnosis/repair with a paired planner-only locked ablation."""
+    summary = evaluate_repair_ablation(
+        manifest, bootstrap_samples=bootstrap_samples, seed=seed
+    )
+    _write_json(output, summary.model_dump(mode="json"))
+    typer.echo(summary.model_dump_json(indent=2, exclude={"cases"}))
+    if not summary.beats_planner_only:
         raise typer.Exit(code=1)
 
 

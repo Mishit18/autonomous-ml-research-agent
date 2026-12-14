@@ -83,3 +83,8 @@ raises median normalized improvement to `0.0022815529`, with four of eight tasks
 task-level bootstrap 95% interval `[0.0, 0.7756325389]` includes zero. This is positive development
 evidence, not a locked-test or population-significance claim.
 
+`evaluation/repair-ablation-v1.json` compares the full diagnosis-and-bounded-repair graph with a
+paired planner-only arm on the 40 checksum-locked end-to-end cases. Full-agent success is `0.85`
+versus `0.35`, an absolute lift of `0.50` with a seeded bootstrap 95% interval `[0.35, 0.65]`.
+Repair succeeds on all 20 repairable injected faults and introduces zero non-repairable regressions.
+

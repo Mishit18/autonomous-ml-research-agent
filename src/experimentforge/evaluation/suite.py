@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -81,6 +82,36 @@ class EvaluationSummary(BaseModel):
     accuracy: float
     category_accuracy: dict[EvaluationCategory, float]
     results: tuple[EvaluationResult, ...]
+
+
+class RepairAblationCase(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    case_id: str
+    injected_failures: int
+    repairable: bool
+    full_agent_success: bool
+    planner_only_success: bool
+
+
+class RepairAblationSummary(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    suite_id: str
+    cases_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    seed: int
+    bootstrap_samples: int
+    cases: tuple[RepairAblationCase, ...]
+    full_agent_success_rate: float
+    planner_only_success_rate: float
+    absolute_success_lift: float
+    confidence_low: float
+    confidence_high: float
+    repairable_fault_cases: int
+    repair_success_rate: float
+    nonrepairable_cases: int
+    nonrepairable_harm_count: int
+    beats_planner_only: bool
 
 
 def load_locked_suite(manifest_path: Path) -> tuple[EvaluationManifest, tuple[EvaluationCase, ...]]:
@@ -352,4 +383,67 @@ def evaluate_suite(manifest_path: Path) -> EvaluationSummary:
         accuracy=passed / len(results),
         category_accuracy=category_accuracy,
         results=results,
+    )
+
+
+def evaluate_repair_ablation(
+    manifest_path: Path, *, bootstrap_samples: int = 10_000, seed: int = 42
+) -> RepairAblationSummary:
+    if not 1_000 <= bootstrap_samples <= 100_000:
+        raise ValueError("bootstrap_samples must be between 1000 and 100000")
+    manifest, locked_cases = load_locked_suite(manifest_path)
+    cases: list[RepairAblationCase] = []
+    for case in locked_cases:
+        if case.category != EvaluationCategory.END_TO_END:
+            continue
+        actual = _evaluate_end_to_end(case)
+        failures = int(case.payload["failures"])
+        repairable = bool(case.payload["repairable"])
+        cases.append(
+            RepairAblationCase(
+                case_id=case.case_id,
+                injected_failures=failures,
+                repairable=repairable,
+                full_agent_success=(
+                    actual["status"] == "completed" and bool(actual["replay_verified"])
+                ),
+                planner_only_success=failures == 0,
+            )
+        )
+    if not cases:
+        raise ValueError("locked suite has no end-to-end ablation cases")
+    full = np.asarray([case.full_agent_success for case in cases], dtype=float)
+    planner = np.asarray([case.planner_only_success for case in cases], dtype=float)
+    paired_lifts = full - planner
+    generator = np.random.default_rng(seed)
+    indices = generator.integers(0, len(cases), size=(bootstrap_samples, len(cases)))
+    bootstrap_lifts = paired_lifts[indices].mean(axis=1)
+    low, high = np.quantile(bootstrap_lifts, [0.025, 0.975])
+    repairable_faults = [
+        case for case in cases if case.repairable and case.injected_failures > 0
+    ]
+    nonrepairable = [case for case in cases if not case.repairable]
+    repair_success_rate = sum(case.full_agent_success for case in repairable_faults) / len(
+        repairable_faults
+    )
+    harm_count = sum(
+        case.planner_only_success and not case.full_agent_success for case in nonrepairable
+    )
+    lift = float(paired_lifts.mean())
+    return RepairAblationSummary(
+        suite_id=manifest.suite_id,
+        cases_sha256=manifest.cases_sha256,
+        seed=seed,
+        bootstrap_samples=bootstrap_samples,
+        cases=tuple(cases),
+        full_agent_success_rate=float(full.mean()),
+        planner_only_success_rate=float(planner.mean()),
+        absolute_success_lift=lift,
+        confidence_low=float(low),
+        confidence_high=float(high),
+        repairable_fault_cases=len(repairable_faults),
+        repair_success_rate=repair_success_rate,
+        nonrepairable_cases=len(nonrepairable),
+        nonrepairable_harm_count=harm_count,
+        beats_planner_only=bool(low > 0 and lift > 0 and harm_count == 0),
     )

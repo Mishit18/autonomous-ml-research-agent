@@ -6,7 +6,10 @@ from experimentforge.evaluation.suite import (
     EvaluationManifest,
     EvaluationResult,
     EvaluationSummary,
+    RepairAblationCase,
+    RepairAblationSummary,
     evaluate_case,
+    evaluate_repair_ablation,
     evaluate_suite,
     load_locked_suite,
 )
@@ -17,7 +20,10 @@ __all__ = [
     "EvaluationManifest",
     "EvaluationResult",
     "EvaluationSummary",
+    "RepairAblationCase",
+    "RepairAblationSummary",
     "evaluate_case",
+    "evaluate_repair_ablation",
     "evaluate_suite",
     "load_locked_suite",
 ]

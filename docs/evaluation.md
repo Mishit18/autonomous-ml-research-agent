@@ -32,6 +32,23 @@ re-verifies the SHA-256 digest, rejects duplicate IDs or category imbalance, exe
 and writes inputs, expected values, actual values, and pass/fail outcomes. A non-passing case makes
 the command exit nonzero. CI archives the complete result artifact for every commit.
 
+## Diagnosis and repair ablation
+
+The same 40 checksum-locked end-to-end cases are evaluated in two paired arms. The full agent uses
+diagnosis and bounded repair; the planner-only arm executes the identical initial plan once and has
+no recovery step. This changes no locked input or expected output.
+
+```powershell
+experimentforge evaluate-repair-ablation `
+  --output artifacts/evaluation/repair-ablation-v1.json
+```
+
+With seed 42 and 10,000 paired bootstrap resamples, the full agent succeeds on `0.85` of cases versus
+`0.35` for planner-only: absolute lift `0.50`, bootstrap 95% interval `[0.35, 0.65]`. It succeeds on
+all 20 repairable injected-fault cases and causes zero regressions across the 10 non-repairable
+cases. The case-level public artifact is
+`reports/evidence/evaluation/repair-ablation-v1.json`.
+
 ## Locking and change control
 
 The generator is public for auditability, but the manifest digest is authoritative. Any semantic or

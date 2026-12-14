@@ -403,3 +403,24 @@ def test_evaluate_locked_command_writes_case_level_evidence(tmp_path: Path) -> N
     assert persisted["total"] == 400
     assert persisted["passed"] == 400
     assert len(persisted["results"]) == 400
+
+
+def test_evaluate_repair_ablation_command_writes_paired_evidence(tmp_path: Path) -> None:
+    output = tmp_path / "repair-ablation.json"
+    result = CliRunner().invoke(
+        app,
+        [
+            "evaluate-repair-ablation",
+            "--manifest",
+            "data/evaluation/manifest-v1.json",
+            "--output",
+            str(output),
+            "--bootstrap-samples",
+            "2000",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    persisted = json.loads(output.read_text(encoding="utf-8"))
+    assert persisted["beats_planner_only"] is True
+    assert persisted["absolute_success_lift"] == 0.5
+    assert len(persisted["cases"]) == 40

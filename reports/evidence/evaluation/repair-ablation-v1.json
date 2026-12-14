@@ -1,0 +1,298 @@
+{
+  "absolute_success_lift": 0.5,
+  "beats_planner_only": true,
+  "bootstrap_samples": 10000,
+  "cases": [
+    {
+      "case_id": "end_to_end-000",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-001",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-002",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-003",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-004",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-005",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-006",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-007",
+      "full_agent_success": false,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-008",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-009",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-010",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-011",
+      "full_agent_success": false,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-012",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-013",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-014",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-015",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-016",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-017",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-018",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-019",
+      "full_agent_success": false,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-020",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-021",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-022",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-023",
+      "full_agent_success": false,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-024",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-025",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-026",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-027",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-028",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-029",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-030",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-031",
+      "full_agent_success": false,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-032",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-033",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-034",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-035",
+      "full_agent_success": false,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": false
+    },
+    {
+      "case_id": "end_to_end-036",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-037",
+      "full_agent_success": true,
+      "injected_failures": 1,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-038",
+      "full_agent_success": true,
+      "injected_failures": 2,
+      "planner_only_success": false,
+      "repairable": true
+    },
+    {
+      "case_id": "end_to_end-039",
+      "full_agent_success": true,
+      "injected_failures": 0,
+      "planner_only_success": true,
+      "repairable": false
+    }
+  ],
+  "cases_sha256": "5b8311e2c8de20c21b677e52a2a0a12a021b61be7f8c3b1650fbed4116329d0b",
+  "confidence_high": 0.65,
+  "confidence_low": 0.35,
+  "full_agent_success_rate": 0.85,
+  "nonrepairable_cases": 10,
+  "nonrepairable_harm_count": 0,
+  "planner_only_success_rate": 0.35,
+  "repair_success_rate": 1.0,
+  "repairable_fault_cases": 20,
+  "seed": 42,
+  "suite_id": "locked-v1"
+}
