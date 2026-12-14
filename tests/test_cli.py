@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -54,6 +55,49 @@ def test_checkpointed_agent_cli_start_status_and_approval_resume(tmp_path: Path)
     )
     assert resumed.exit_code == 0, resumed.output
     assert json.loads(resumed.stdout)["status"] == "completed"
+
+
+def test_export_report_command_verifies_and_writes_bundle(tmp_path: Path) -> None:
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    artifact = evidence / "result.json"
+    artifact.write_text('{"score":0.9}\n')
+    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    specification = tmp_path / "report.json"
+    specification.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "title": "Verified model card",
+                "task_id": 7,
+                "report_kind": "model_card",
+                "citations": [
+                    {
+                        "citation_id": "E001",
+                        "path": "result.json",
+                        "sha256": digest,
+                        "description": "Measured locked result",
+                    }
+                ],
+                "claims": [
+                    {
+                        "claim_id": "C001",
+                        "text": "The measured score is recorded in the cited result.",
+                        "citation_ids": ["E001"],
+                    }
+                ],
+                "sections": [{"heading": "Evaluation", "claim_ids": ["C001"]}],
+                "limitations": ["This fixture covers one pinned task."],
+            }
+        )
+    )
+    destination = tmp_path / "export"
+    result = CliRunner().invoke(
+        app,
+        ["export-report", str(specification), str(evidence), str(destination)],
+    )
+    assert result.exit_code == 0, result.output
+    assert (destination / "report.md").is_file()
 
 
 def cli_fixture(tmp_path: Path) -> tuple[Path, Path]:

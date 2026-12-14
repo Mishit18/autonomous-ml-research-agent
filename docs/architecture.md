@@ -56,6 +56,9 @@ Hypothesis and plan contracts, evidence-based policy validation, deterministic d
 allowlisted bounded repairs are documented in
 [`planning-and-repair.md`](planning-and-repair.md).
 
+Reports and model cards use hash-verified claim-level citations and non-overwritable JSON/Markdown
+bundles as described in [`reporting.md`](reporting.md).
+
 ## Optimization and experiment tracking
 
 Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed

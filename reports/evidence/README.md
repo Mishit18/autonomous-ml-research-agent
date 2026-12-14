@@ -60,3 +60,8 @@ finished linear reference run. Trial artifacts and the statistical comparison ar
 The isolated linear run exactly matches the native `4.8696986295` RMSE reference while using a
 non-root, network-disabled, capability-free, read-only-root worker with enforced resource limits.
 
+## Evidence-backed report
+
+`reports/airfoil-model-card/` contains the verified JSON and Markdown rendering of the development
+Airfoil model card. Every claim points to a committed artifact and pinned SHA-256 digest.
+

@@ -41,6 +41,7 @@ experimentforge execute-experiment 361235 mlp airfoil-mlp --parameters '{"max_ep
 docker build -f docker/worker.Dockerfile -t experimentforge-worker:dev .
 experimentforge execute-isolated 361235 linear airfoil-isolated artifacts/isolated-run --max-splits 1
 experimentforge agent-start 361235 "Improve validated regression performance reproducibly."
+experimentforge export-report report.json reports/evidence reports/generated/model-card
 experimentforge compare-runs baseline.json challenger.json comparison.json
 ```
 

@@ -35,6 +35,7 @@ from experimentforge.domain.models import (
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import DockerWorkerPolicy, DockerWorkerRunner, WorkerRequest
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
+from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
 from experimentforge.research.comparison import compare_results, result_from_mapping
 from experimentforge.research.profiling import detect_split_overlap, profile_data
@@ -137,6 +138,18 @@ def agent_cancel(
     with CampaignGraph(database) as graph:
         result = graph.cancel(campaign_id)
     typer.echo(result.model_dump_json(indent=2))
+
+
+@app.command("export-report")
+def export_report(
+    specification: Path,
+    evidence_root: Path,
+    destination: Path,
+) -> None:
+    """Verify every cited artifact and export JSON plus Markdown."""
+    report = EvidenceReport.model_validate_json(specification.read_text(encoding="utf-8"))
+    write_report_bundle(report, EvidenceStore(evidence_root), destination)
+    typer.echo(f"Wrote verified report bundle to {destination}")
 
 
 @app.callback()
