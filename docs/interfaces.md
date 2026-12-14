@@ -14,6 +14,20 @@ python -m streamlit run src/experimentforge/ui.py --server.port 8501
 The API defaults to `http://127.0.0.1:8000`. Enter that URL in the Streamlit sidebar. Production
 deployment uses the Docker Compose service names instead of making the worker reachable directly.
 
+For the reproducible CPU smoke deployment:
+
+```powershell
+docker compose up --build --wait
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-WebRequest http://127.0.0.1:8501/_stcore/health -UseBasicParsing
+docker compose down
+```
+
+Compose binds only API port 8000 and UI port 8501 to host loopback. Both containers run as UID
+65532 with a read-only root filesystem, all Linux capabilities dropped, and no-new-privileges.
+The durable artifact volume is writable only where the API needs it. Experiment workers remain a
+separate network-disabled execution boundary and publish no port.
+
 ## HTTP contract
 
 | Method | Path | Purpose |

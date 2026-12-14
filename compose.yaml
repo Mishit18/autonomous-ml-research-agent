@@ -1,0 +1,67 @@
+name: experimentforge
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    command: ["experimentforge-api"]
+    environment:
+      EXPERIMENTFORGE_API_HOST: 0.0.0.0
+      EXPERIMENTFORGE_API_PORT: "8000"
+      EXPERIMENTFORGE_PROVIDER: mock
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - experimentforge-artifacts:/app/artifacts
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    command:
+      [
+        "python",
+        "-m",
+        "streamlit",
+        "run",
+        "src/experimentforge/ui.py",
+        "--server.address=0.0.0.0",
+        "--server.port=8501",
+        "--server.headless=true",
+      ]
+    environment:
+      EXPERIMENTFORGE_API_URL: http://api:8000
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+
+volumes:
+  experimentforge-artifacts:

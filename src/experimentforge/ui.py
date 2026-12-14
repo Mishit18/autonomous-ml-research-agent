@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -29,7 +30,8 @@ def _request(base_url: str, method: str, path: str, payload: object | None = Non
 def main() -> None:
     st.set_page_config(page_title="ExperimentForge", layout="wide")
     st.title("ExperimentForge")
-    base_url = st.sidebar.text_input("API URL", "http://127.0.0.1:8000")
+    default_api_url = os.getenv("EXPERIMENTFORGE_API_URL", "http://127.0.0.1:8000")
+    base_url = st.sidebar.text_input("API URL", default_api_url)
     page = st.sidebar.radio(
         "View", ["Start campaign", "Campaign status", "Compare runs", "Artifacts"]
     )

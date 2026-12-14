@@ -1,8 +1,10 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from experimentforge import api as api_module
 from experimentforge.api import ApiSettings, create_app
 
 
@@ -118,3 +120,17 @@ def test_artifact_browsing_is_confined(tmp_path: Path) -> None:
     assert json.loads(downloaded.content)["score"] == 1
     assert api.get("/artifacts/../outside.txt").status_code in {400, 404}
     assert api.get("/artifacts/missing.json").status_code == 404
+
+
+def test_api_main_uses_configured_container_binding(monkeypatch: object) -> None:
+    with (
+        patch.dict(
+            "os.environ",
+            {"EXPERIMENTFORGE_API_HOST": "0.0.0.0", "EXPERIMENTFORGE_API_PORT": "9000"},
+        ),
+        patch("experimentforge.api.uvicorn.run") as run,
+    ):
+        api_module.main()
+    run.assert_called_once_with(
+        "experimentforge.api:app", host="0.0.0.0", port=9000, reload=False
+    )

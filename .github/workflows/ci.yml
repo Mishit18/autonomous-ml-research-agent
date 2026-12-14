@@ -24,3 +24,14 @@ jobs:
         env:
           EXPERIMENTFORGE_PROVIDER: mock
       - run: experimentforge validate-manifest
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait
+      - run: curl --fail --silent http://127.0.0.1:8000/health
+      - run: curl --fail --silent http://127.0.0.1:8501/_stcore/health
+      - if: always()
+        run: docker compose down

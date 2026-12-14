@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any
@@ -187,4 +188,6 @@ app = create_app()
 
 
 def main() -> None:
-    uvicorn.run("experimentforge.api:app", host="127.0.0.1", port=8000, reload=False)
+    host = os.getenv("EXPERIMENTFORGE_API_HOST", "127.0.0.1")
+    port = int(os.getenv("EXPERIMENTFORGE_API_PORT", "8000"))
+    uvicorn.run("experimentforge.api:app", host=host, port=port, reload=False)
