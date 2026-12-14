@@ -2,7 +2,7 @@
 
 ## Objective
 
-The `benchmark-v1` protocol measures whether bounded autonomous experimentation improves over a
+The benchmark protocol measures whether bounded autonomous experimentation improves over a
 fixed no-search linear baseline across heterogeneous classification and regression tasks. Task
 partitions are fixed in manifest schema v2 before results are observed: four development and eight
 locked tasks from each OpenML suite.
@@ -13,7 +13,8 @@ For every task, the runner executes sequentially with one worker:
 
 1. Evaluate a deterministic dummy anchor on the first three official OpenML folds.
 2. Evaluate the fixed linear/logistic no-search baseline on the same folds.
-3. Run four seeded, single-worker Optuna trials for histogram gradient boosting and Extra Trees.
+3. Run four seeded, single-worker Optuna trials for linear/logistic regularization, histogram
+   gradient boosting, and Extra Trees.
 4. Compare each best candidate with the linear baseline using a paired, direction-aware bootstrap.
 5. Promote a candidate only when its confidence interval clears zero; otherwise retain linear.
 6. Persist specifications, provenance, fold results, run manifests, studies, comparisons, failures,
@@ -44,6 +45,11 @@ seed, and resume from SQLite without exceeding the original trial budget. A comp
 is accepted only when its protocol SHA-256 matches the active protocol. Task failures are persisted
 individually and included in the overall summary; they do not erase results from other tasks. The
 CLI exits nonzero whenever any requested task fails.
+
+`benchmark-v1` is retained as immutable negative development evidence and included only boosting
+and Extra Trees candidates. ADR 0001 introduced `benchmark-v2`, which adds bounded optimized
+linear/logistic regularization while retaining the fixed regularization-1.0 model as the no-search
+baseline. The identifier is part of the protocol hash and output path, so results cannot mix.
 
 ```powershell
 experimentforge benchmark-run development

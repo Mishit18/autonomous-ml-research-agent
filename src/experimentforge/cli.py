@@ -459,7 +459,7 @@ def compare_runs(
 @app.command("benchmark-run")
 def benchmark_run(
     partition: str = typer.Argument(..., help="development or locked"),
-    output_root: Path = Path("artifacts/benchmarks/benchmark-v1"),
+    output_root: Path = Path("artifacts/benchmarks"),
     max_splits: int = typer.Option(3, min=1, max=100),
     trials_per_family: int = typer.Option(4, min=1, max=100),
     study_timeout_seconds: int = typer.Option(1_800, min=10, max=86_400),
@@ -478,7 +478,7 @@ def benchmark_run(
     summary = BenchmarkRunner(
         manifest=_read_manifest(manifest_path),
         cache_root=cache,
-        output_root=output_root / partition,
+        output_root=output_root / protocol.protocol_id / partition,
         protocol=protocol,
     ).run()
     typer.echo(summary.model_dump_json(indent=2, exclude={"tasks"}))

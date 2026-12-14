@@ -1,6 +1,6 @@
 # ADR 0001: Add optimized linear regularization after benchmark-v1
 
-- Status: accepted for development evaluation
+- Status: implemented as `benchmark-v2`
 - Date: 2026-12-14
 - Decision owners: project owner and ExperimentForge implementation
 

@@ -42,6 +42,17 @@ def loaded_task() -> LoadedTask:
     return LoadedTask(entry, features, target, (split,))
 
 
+def test_benchmark_v2_adds_bounded_linear_search_without_changing_baseline() -> None:
+    protocol = BenchmarkProtocol(partition="development")
+    assert protocol.protocol_id == "benchmark-v2"
+    assert protocol.candidate_families == (
+        "linear",
+        "hist_gradient_boosting",
+        "extra_trees",
+    )
+    assert protocol.trials_per_family == 4
+
+
 def test_benchmark_is_resumable_normalized_and_evidence_backed(
     tmp_path: Path, monkeypatch: object
 ) -> None:

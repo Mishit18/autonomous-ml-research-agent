@@ -30,7 +30,7 @@ from experimentforge.research.comparison import (
 class BenchmarkProtocol(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    protocol_id: Literal["benchmark-v1"] = "benchmark-v1"
+    protocol_id: Literal["benchmark-v1", "benchmark-v2"] = "benchmark-v2"
     partition: Literal["development", "locked"]
     max_splits: int = Field(default=3, ge=1, le=100)
     trials_per_family: int = Field(default=4, ge=1, le=100)
@@ -38,7 +38,10 @@ class BenchmarkProtocol(BaseModel):
     paired_bootstrap_samples: int = Field(default=2_000, ge=100, le=100_000)
     task_bootstrap_samples: int = Field(default=10_000, ge=1_000, le=100_000)
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
-    candidate_families: tuple[Literal["hist_gradient_boosting", "extra_trees"], ...] = (
+    candidate_families: tuple[
+        Literal["linear", "hist_gradient_boosting", "extra_trees"], ...
+    ] = (
+        "linear",
         "hist_gradient_boosting",
         "extra_trees",
     )
@@ -204,7 +207,7 @@ class BenchmarkRunner:
     def _optimized_run(
         self,
         task: LoadedTask,
-        family: Literal["hist_gradient_boosting", "extra_trees"],
+        family: Literal["linear", "hist_gradient_boosting", "extra_trees"],
         workspace: str,
     ) -> tuple[str, BaselineResult]:
         spec = ExperimentSpec(
