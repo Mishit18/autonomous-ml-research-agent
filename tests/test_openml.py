@@ -266,6 +266,19 @@ def test_manifest_is_written_as_valid_json(tmp_path: Path) -> None:
         validate_locked_manifest(loaded)
 
 
+def test_committed_manifest_has_fixed_balanced_development_and_locked_tasks() -> None:
+    manifest = DatasetManifest.model_validate_json(
+        Path("data/manifests/benchmark-v1.json").read_text(encoding="utf-8")
+    )
+    validate_locked_manifest(manifest)
+    assert manifest.schema_version == 2
+    for suite in ("OpenML-CC18", "OpenML-CTR23"):
+        entries = [entry for entry in manifest.entries if entry.suite == suite]
+        assert sum(entry.benchmark_split == "development" for entry in entries) == 4
+        assert sum(entry.benchmark_split == "locked" for entry in entries) == 8
+        assert {entry.suite_selection_rank for entry in entries} == set(range(1, 13))
+
+
 def test_cache_verifier_detects_missing_and_changed_files(tmp_path: Path) -> None:
     manifest = materialize_manifest(
         (candidate(1, 500, 5),), tmp_path / "cache", lambda url: url.encode()

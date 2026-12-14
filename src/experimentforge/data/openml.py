@@ -7,11 +7,12 @@ import json
 import math
 import os
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -62,12 +63,14 @@ class ManifestEntry(BaseModel):
     symbolic_features: int
     classes: int | None
     selection_rank: int
+    suite_selection_rank: int = Field(default=1, ge=1)
+    benchmark_split: Literal["development", "locked"] = "development"
 
 
 class DatasetManifest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: int = 1
+    schema_version: Literal[2] = 2
     selection_algorithm: str = SELECTION_ALGORITHM
     selection_seed: int = 20261214
     entries: tuple[ManifestEntry, ...]
@@ -335,7 +338,10 @@ def materialize_manifest(
     bytes_fetcher: BytesFetcher = fetch_bytes,
 ) -> DatasetManifest:
     entries: list[ManifestEntry] = []
+    suite_counts: Counter[str] = Counter()
     for rank, candidate in enumerate(selected, start=1):
+        suite_counts[candidate.suite] += 1
+        suite_rank = suite_counts[candidate.suite]
         task_root = cache_root / candidate.suite / str(candidate.task_id)
         source_hash = _cache_verified(
             candidate.source_url,
@@ -353,6 +359,8 @@ def materialize_manifest(
                 cached_total_columns=cached_columns,
                 schema_sha256=schema_hash,
                 selection_rank=rank,
+                suite_selection_rank=suite_rank,
+                benchmark_split="development" if suite_rank <= 4 else "locked",
             )
         )
     return DatasetManifest(entries=tuple(entries))
@@ -390,6 +398,30 @@ def validate_locked_manifest(manifest: DatasetManifest, tasks_per_suite: int = 1
     task_keys = {(entry.suite, entry.task_id) for entry in manifest.entries}
     if len(task_keys) != len(manifest.entries):
         raise AcquisitionError("locked manifest contains duplicate task IDs")
+    expected_ranks = set(range(1, tasks_per_suite + 1))
+    development_target = min(4, tasks_per_suite)
+    for suite in expected:
+        entries = [entry for entry in manifest.entries if entry.suite == suite]
+        ranks = {entry.suite_selection_rank for entry in entries}
+        if ranks != expected_ranks:
+            raise AcquisitionError(f"{suite} suite selection ranks are incomplete or duplicated")
+        development = sum(entry.benchmark_split == "development" for entry in entries)
+        locked = sum(entry.benchmark_split == "locked" for entry in entries)
+        if (development, locked) != (
+            development_target,
+            tasks_per_suite - development_target,
+        ):
+            raise AcquisitionError(
+                f"{suite} benchmark split differs: expected {development_target}/"
+                f"{tasks_per_suite - development_target}, "
+                f"found {development}/{locked}"
+            )
+        if any(
+            entry.benchmark_split
+            != ("development" if entry.suite_selection_rank <= development_target else "locked")
+            for entry in entries
+        ):
+            raise AcquisitionError(f"{suite} benchmark split does not match its fixed rank rule")
     if any(entry.rows * entry.features > MAX_DATASET_CELLS for entry in manifest.entries):
         raise AcquisitionError("locked manifest violates the compute-feasibility ceiling")
     if any(

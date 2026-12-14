@@ -1,6 +1,7 @@
 {
   "entries": [
     {
+      "benchmark_split": "development",
       "cached_total_columns": 13,
       "classes": 2,
       "dataset_id": 23381,
@@ -19,12 +20,14 @@
       "split_url": "https://openml.org/api_splits/get/125920/Task_125920_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 1,
       "symbolic_features": 12,
       "target": "Class",
       "task_id": 125920,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 618,
       "classes": 26,
       "dataset_id": 300,
@@ -43,12 +46,14 @@
       "split_url": "https://openml.org/api_splits/get/3481/Task_3481_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 2,
       "symbolic_features": 1,
       "target": "class",
       "task_id": 3481,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 43,
       "classes": 3,
       "dataset_id": 40668,
@@ -67,12 +72,14 @@
       "split_url": "https://openml.org/api_splits/get/146195/Task_146195_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 3,
       "symbolic_features": 43,
       "target": "class",
       "task_id": 146195,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 10,
       "classes": 2,
       "dataset_id": 15,
@@ -91,12 +98,14 @@
       "split_url": "https://openml.org/api_splits/get/15/Task_15_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 4,
       "symbolic_features": 1,
       "target": "Class",
       "task_id": 15,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 1777,
       "classes": 2,
       "dataset_id": 4134,
@@ -115,12 +124,14 @@
       "split_url": "https://openml.org/api_splits/get/9910/Task_9910_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 5,
       "symbolic_features": 1,
       "target": "target",
       "task_id": 9910,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 22,
       "classes": 2,
       "dataset_id": 23517,
@@ -139,12 +150,14 @@
       "split_url": "https://openml.org/api_splits/get/167120/Task_167120_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 6,
       "symbolic_features": 1,
       "target": "attribute_21",
       "task_id": 167120,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 5,
       "classes": 6,
       "dataset_id": 469,
@@ -163,12 +176,14 @@
       "split_url": "https://openml.org/api_splits/get/3560/Task_3560_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 7,
       "symbolic_features": 5,
       "target": "Prevention",
       "task_id": 3560,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 1559,
       "classes": 2,
       "dataset_id": 40978,
@@ -187,12 +202,14 @@
       "split_url": "https://openml.org/api_splits/get/167125/Task_167125_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 8,
       "symbolic_features": 1556,
       "target": "class",
       "task_id": 167125,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 30,
       "classes": 2,
       "dataset_id": 38,
@@ -211,12 +228,14 @@
       "split_url": "https://openml.org/api_splits/get/3021/Task_3021_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 9,
       "symbolic_features": 23,
       "target": "Class",
       "task_id": 3021,
       "task_type": "binary_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 17,
       "classes": 26,
       "dataset_id": 6,
@@ -235,12 +254,14 @@
       "split_url": "https://openml.org/api_splits/get/6/Task_6_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 10,
       "symbolic_features": 1,
       "target": "class",
       "task_id": 6,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 65,
       "classes": 10,
       "dataset_id": 28,
@@ -259,12 +280,14 @@
       "split_url": "https://openml.org/api_splits/get/28/Task_28_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 11,
       "symbolic_features": 1,
       "target": "class",
       "task_id": 28,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 62,
       "classes": 3,
       "dataset_id": 46,
@@ -283,12 +306,14 @@
       "split_url": "https://openml.org/api_splits/get/45/Task_45_splits.arff",
       "suite": "OpenML-CC18",
       "suite_id": 99,
+      "suite_selection_rank": 12,
       "symbolic_features": 61,
       "target": "Class",
       "task_id": 45,
       "task_type": "multiclass_classification"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 15,
       "classes": 0,
       "dataset_id": 41021,
@@ -307,12 +332,14 @@
       "split_url": "https://openml.org//api_splits/get/361616/Task_361616_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 1,
       "symbolic_features": 6,
       "target": "RS",
       "task_id": 361616,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 49,
       "classes": 0,
       "dataset_id": 44975,
@@ -331,12 +358,14 @@
       "split_url": "https://openml.org//api_splits/get/361253/Task_361253_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 2,
       "symbolic_features": 0,
       "target": "energy_total",
       "task_id": 361253,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 6,
       "classes": 0,
       "dataset_id": 44987,
@@ -355,12 +384,14 @@
       "split_url": "https://openml.org//api_splits/get/361264/Task_361264_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 3,
       "symbolic_features": 4,
       "target": "counts_for_sons_current_occupation",
       "task_id": 361264,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "development",
       "cached_total_columns": 18,
       "classes": 0,
       "dataset_id": 44994,
@@ -379,12 +410,14 @@
       "split_url": "https://openml.org//api_splits/get/361622/Task_361622_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 4,
       "symbolic_features": 0,
       "target": "Price",
       "task_id": 361622,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 10,
       "classes": 0,
       "dataset_id": 44979,
@@ -403,12 +436,14 @@
       "split_url": "https://openml.org//api_splits/get/361257/Task_361257_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 5,
       "symbolic_features": 3,
       "target": "price",
       "task_id": 361257,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 118,
       "classes": 0,
       "dataset_id": 44965,
@@ -427,12 +462,14 @@
       "split_url": "https://openml.org//api_splits/get/361243/Task_361243_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 6,
       "symbolic_features": 0,
       "target": "latitude",
       "task_id": 361243,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 33,
       "classes": 0,
       "dataset_id": 44967,
@@ -451,12 +488,14 @@
       "split_url": "https://openml.org//api_splits/get/361619/Task_361619_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 7,
       "symbolic_features": 17,
       "target": "G3",
       "task_id": 361619,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 44,
       "classes": 0,
       "dataset_id": 44992,
@@ -475,12 +514,14 @@
       "split_url": "https://openml.org//api_splits/get/361268/Task_361268_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 8,
       "symbolic_features": 13,
       "target": "FPS",
       "task_id": 361268,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 16,
       "classes": 0,
       "dataset_id": 44969,
@@ -499,12 +540,14 @@
       "split_url": "https://openml.org//api_splits/get/361247/Task_361247_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 9,
       "symbolic_features": 0,
       "target": "gt_compressor_decay_state_coefficient",
       "task_id": 361247,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 9,
       "classes": 0,
       "dataset_id": 44958,
@@ -523,12 +566,14 @@
       "split_url": "https://openml.org//api_splits/get/361236/Task_361236_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 10,
       "symbolic_features": 2,
       "target": "verification.time",
       "task_id": 361236,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 13,
       "classes": 0,
       "dataset_id": 44993,
@@ -547,12 +592,14 @@
       "split_url": "https://openml.org//api_splits/get/361269/Task_361269_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 11,
       "symbolic_features": 7,
       "target": "whrswk",
       "task_id": 361269,
       "task_type": "regression"
     },
     {
+      "benchmark_split": "locked",
       "cached_total_columns": 6,
       "classes": 0,
       "dataset_id": 44957,
@@ -571,13 +618,14 @@
       "split_url": "https://openml.org//api_splits/get/361235/Task_361235_splits.arff",
       "suite": "OpenML-CTR23",
       "suite_id": 353,
+      "suite_selection_rank": 12,
       "symbolic_features": 0,
       "target": "sound_pressure",
       "task_id": 361235,
       "task_type": "regression"
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "selection_algorithm": "cells10m-then-maximin-minmax-v1",
   "selection_seed": 20261214
 }
