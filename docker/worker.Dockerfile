@@ -5,11 +5,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml README.md LICENSE docker/worker-requirements.lock ./
 COPY src ./src
-RUN python -m pip install --upgrade pip && \
+RUN python -m pip install --upgrade pip==26.3.1 && \
     python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && \
-    python -m pip install . && \
+    python -m pip install --requirement worker-requirements.lock && \
+    python -m pip install --no-deps . && \
     addgroup --system --gid 65532 worker && \
     adduser --system --uid 65532 --gid 65532 --no-create-home worker && \
     mkdir -p /request /data/cache /output && \
