@@ -1,0 +1,253 @@
+{
+  "baseline_result": {
+    "fold_results": [
+      {
+        "fit_seconds": 0.017660899997281376,
+        "fold": 0,
+        "predict_seconds": 0.005985100000543753,
+        "repeat": 0,
+        "score": 20.855202489526725,
+        "test_rows": 124,
+        "train_rows": 1108
+      },
+      {
+        "fit_seconds": 0.014510000000882428,
+        "fold": 1,
+        "predict_seconds": 0.008904400001483737,
+        "repeat": 0,
+        "score": 21.32805596975249,
+        "test_rows": 124,
+        "train_rows": 1108
+      },
+      {
+        "fit_seconds": 0.014774600000237115,
+        "fold": 2,
+        "predict_seconds": 0.00558420000015758,
+        "repeat": 0,
+        "score": 20.13917269381741,
+        "test_rows": 123,
+        "train_rows": 1109
+      }
+    ],
+    "higher_is_better": false,
+    "mean_score": 20.774143717698877,
+    "metric": "rmse",
+    "model_family": "linear",
+    "std_score": 0.4887322063715543,
+    "task_id": 361616
+  },
+  "baseline_workspace": "task-361616/linear",
+  "benchmark_split": "development",
+  "candidates": [
+    {
+      "comparison_to_baseline": {
+        "baseline_family": "linear",
+        "bootstrap_improvement_probability": 0.4085,
+        "challenger_family": "linear",
+        "confidence_high": 0.12252083611517506,
+        "confidence_low": -0.23463026175234702,
+        "decision": "inconclusive",
+        "metric": "rmse",
+        "oriented_mean_delta": -9.17656286662331e-05,
+        "paired_folds": 3,
+        "practical_threshold": 0.0,
+        "task_id": 361616
+      },
+      "family": "linear",
+      "result": {
+        "fold_results": [
+          {
+            "fit_seconds": 0.03089449999970384,
+            "fold": 0,
+            "predict_seconds": 0.011053899997932604,
+            "repeat": 0,
+            "score": 20.73268165341155,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.029392399999778718,
+            "fold": 1,
+            "predict_seconds": 0.012783400001353584,
+            "repeat": 0,
+            "score": 21.562686231504838,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.028072000000975095,
+            "fold": 2,
+            "predict_seconds": 0.012677700000494951,
+            "repeat": 0,
+            "score": 20.027338565066238,
+            "test_rows": 123,
+            "train_rows": 1109
+          }
+        ],
+        "higher_is_better": false,
+        "mean_score": 20.77423548332754,
+        "metric": "rmse",
+        "model_family": "linear",
+        "std_score": 0.6274913836301548,
+        "task_id": 361616
+      },
+      "workspace": "task-361616/linear-study/trial-0002"
+    },
+    {
+      "comparison_to_baseline": {
+        "baseline_family": "linear",
+        "bootstrap_improvement_probability": 0.0,
+        "challenger_family": "hist_gradient_boosting",
+        "confidence_high": -0.7335070282094058,
+        "confidence_low": -1.9274286574310437,
+        "decision": "baseline",
+        "metric": "rmse",
+        "oriented_mean_delta": -1.4346937358982181,
+        "paired_folds": 3,
+        "practical_threshold": 0.0,
+        "task_id": 361616
+      },
+      "family": "hist_gradient_boosting",
+      "result": {
+        "fold_results": [
+          {
+            "fit_seconds": 0.30164590000276803,
+            "fold": 0,
+            "predict_seconds": 0.008337200000823941,
+            "repeat": 0,
+            "score": 21.58870951773613,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.29010569999809377,
+            "fold": 1,
+            "predict_seconds": 0.008890099998097867,
+            "repeat": 0,
+            "score": 23.255484627183534,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.2710655000009865,
+            "fold": 2,
+            "predict_seconds": 0.010271200000715908,
+            "repeat": 0,
+            "score": 21.782318215871616,
+            "test_rows": 123,
+            "train_rows": 1109
+          }
+        ],
+        "higher_is_better": false,
+        "mean_score": 22.208837453597095,
+        "metric": "rmse",
+        "model_family": "hist_gradient_boosting",
+        "std_score": 0.7443000342517763,
+        "task_id": 361616
+      },
+      "workspace": "task-361616/hist_gradient_boosting-study/trial-0002"
+    },
+    {
+      "comparison_to_baseline": {
+        "baseline_family": "linear",
+        "bootstrap_improvement_probability": 0.0,
+        "challenger_family": "extra_trees",
+        "confidence_high": -0.6721631136584278,
+        "confidence_low": -4.902461499290514,
+        "decision": "baseline",
+        "metric": "rmse",
+        "oriented_mean_delta": -3.0101046557611704,
+        "paired_folds": 3,
+        "practical_threshold": 0.0,
+        "task_id": 361616
+      },
+      "family": "extra_trees",
+      "result": {
+        "fold_results": [
+          {
+            "fit_seconds": 0.5255323999990651,
+            "fold": 0,
+            "predict_seconds": 0.013723199997912161,
+            "repeat": 0,
+            "score": 21.527365603185153,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.5068059000004723,
+            "fold": 1,
+            "predict_seconds": 0.011409400001866743,
+            "repeat": 0,
+            "score": 26.230517469043004,
+            "test_rows": 124,
+            "train_rows": 1108
+          },
+          {
+            "fit_seconds": 0.5369508000003407,
+            "fold": 2,
+            "predict_seconds": 0.01241920000029495,
+            "repeat": 0,
+            "score": 23.59486204815198,
+            "test_rows": 123,
+            "train_rows": 1109
+          }
+        ],
+        "higher_is_better": false,
+        "mean_score": 23.784248373460045,
+        "metric": "rmse",
+        "model_family": "extra_trees",
+        "std_score": 1.9247181184943793,
+        "task_id": 361616
+      },
+      "workspace": "task-361616/extra_trees-study/trial-0003"
+    }
+  ],
+  "champion_family": "linear",
+  "champion_score": 20.774143717698877,
+  "champion_workspace": "task-361616/linear",
+  "dummy_result": {
+    "fold_results": [
+      {
+        "fit_seconds": 0.013869200000044657,
+        "fold": 0,
+        "predict_seconds": 0.0054282999990391545,
+        "repeat": 0,
+        "score": 91.0383575527193,
+        "test_rows": 124,
+        "train_rows": 1108
+      },
+      {
+        "fit_seconds": 0.012332800000876887,
+        "fold": 1,
+        "predict_seconds": 0.0058480999978201,
+        "repeat": 0,
+        "score": 89.36500652362265,
+        "test_rows": 124,
+        "train_rows": 1108
+      },
+      {
+        "fit_seconds": 0.012851600000431063,
+        "fold": 2,
+        "predict_seconds": 0.00609479999911855,
+        "repeat": 0,
+        "score": 90.10085778503705,
+        "test_rows": 123,
+        "train_rows": 1109
+      }
+    ],
+    "higher_is_better": false,
+    "mean_score": 90.168073953793,
+    "metric": "rmse",
+    "model_family": "dummy",
+    "std_score": 0.6847940939442437,
+    "task_id": 361616
+  },
+  "dummy_workspace": "task-361616/dummy",
+  "elapsed_seconds": 15.511009099998773,
+  "higher_is_better": false,
+  "metric": "rmse",
+  "normalized_improvement": 0.0,
+  "protocol_sha256": "9d6ba9b2d0fb9fd7e24bee2d982b3fda201134e896821ce3cfc693096af79c0b",
+  "suite": "OpenML-CTR23",
+  "task_id": 361616
+}

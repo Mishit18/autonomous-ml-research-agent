@@ -77,3 +77,9 @@ All tasks completed without a failure and at zero hosted cost. Its median normal
 `0.0`, so it is explicitly retained as a negative protocol result and is not presented as satisfying
 the release performance gate.
 
+`benchmarks/benchmark-v2/development/` contains the frozen follow-up from ADR 0001. It adds bounded
+linear/logistic regularization search, completes all eight tasks without failure or hosted cost, and
+raises median normalized improvement to `0.0022815529`, with four of eight tasks improved. Its
+task-level bootstrap 95% interval `[0.0, 0.7756325389]` includes zero. This is positive development
+evidence, not a locked-test or population-significance claim.
+

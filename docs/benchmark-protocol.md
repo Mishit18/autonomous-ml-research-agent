@@ -51,6 +51,11 @@ and Extra Trees candidates. ADR 0001 introduced `benchmark-v2`, which adds bound
 linear/logistic regularization while retaining the fixed regularization-1.0 model as the no-search
 baseline. The identifier is part of the protocol hash and output path, so results cannot mix.
 
+The completed `benchmark-v2` development result has positive median normalized improvement
+`0.0022815529` across eight tasks, with a seeded task-bootstrap 95% interval
+`[0.0, 0.7756325389]`. Four tasks promote a challenger. Because the interval includes zero and this
+is development evidence, no locked or population-level superiority claim follows from this result.
+
 ```powershell
 experimentforge benchmark-run development
 experimentforge benchmark-run locked

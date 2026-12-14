@@ -29,3 +29,12 @@ unopened until the revised protocol and enforceable isolated per-trial timeout a
   space (`regularization` only; `max_iter` remains bounded).
 - No numeric release threshold is changed.
 - Results from the two protocols must not be pooled or compared without their protocol hashes.
+
+## Observed development result
+
+`benchmark-v2` completed all eight development tasks with zero failures and zero hosted-model cost.
+The conservative selector promoted optimized linear models on ISOLET and SocMob, histogram gradient
+boosting on Connect-4, and Extra Trees on Cars. Median normalized improvement increased from `0.0`
+to `0.0022815529`; four of eight tasks improved. The seeded task bootstrap 95% interval is
+`[0.0, 0.7756325389]`, so the result does not establish population-level significance. Locked tasks
+remain unopened pending enforceable per-trial isolation and protocol freeze.
