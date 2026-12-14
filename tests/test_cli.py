@@ -142,8 +142,88 @@ def test_execute_experiment_command_compiles_typed_specification(tmp_path: Path)
             str(cache),
             "--workspace-root",
             str(workspace_root),
+            "--mlflow-database",
+            str(tmp_path / "mlflow.db"),
+            "--mlflow-artifacts",
+            str(tmp_path / "mlflow-artifacts"),
         ],
     )
     assert result.exit_code == 0, result.output
     assert '"status": "completed"' in result.output
+    assert '"tracking_run_id":' in result.output
     assert (workspace_root / "campaign" / "run-1" / "run.json").is_file()
+
+
+def test_optimize_command_runs_bounded_study(tmp_path: Path) -> None:
+    manifest, cache = cli_fixture(tmp_path)
+    workspace_root = tmp_path / "workspaces"
+    result = CliRunner().invoke(
+        app,
+        [
+            "optimize-task",
+            "7",
+            "linear",
+            "study",
+            "--trials",
+            "1",
+            "--timeout-seconds",
+            "30",
+            "--max-splits",
+            "1",
+            "--manifest-path",
+            str(manifest),
+            "--cache",
+            str(cache),
+            "--workspace-root",
+            str(workspace_root),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert '"completed_trials": 1' in result.output
+    assert (workspace_root / "study" / "study.json").is_file()
+
+
+def test_compare_runs_command_writes_statistical_evidence(tmp_path: Path) -> None:
+    baseline = {
+        "task_id": 1,
+        "model_family": "linear",
+        "metric": "roc_auc",
+        "higher_is_better": True,
+        "fold_results": [
+            {
+                "repeat": 0,
+                "fold": index,
+                "score": score,
+                "fit_seconds": 0.1,
+                "predict_seconds": 0.01,
+                "train_rows": 80,
+                "test_rows": 20,
+            }
+            for index, score in enumerate((0.5, 0.51, 0.49))
+        ],
+        "mean_score": 0.5,
+        "std_score": 0.01,
+    }
+    challenger = {**baseline, "model_family": "extra_trees"}
+    challenger["fold_results"] = [
+        {**fold, "score": fold["score"] + 0.1} for fold in baseline["fold_results"]
+    ]
+    challenger["mean_score"] = 0.6
+    baseline_path = tmp_path / "baseline.json"
+    challenger_path = tmp_path / "challenger.json"
+    output = tmp_path / "comparison.json"
+    baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+    challenger_path.write_text(json.dumps(challenger), encoding="utf-8")
+    result = CliRunner().invoke(
+        app,
+        [
+            "compare-runs",
+            str(baseline_path),
+            str(challenger_path),
+            str(output),
+            "--bootstrap-samples",
+            "500",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(output.read_text())["decision"] == "challenger"

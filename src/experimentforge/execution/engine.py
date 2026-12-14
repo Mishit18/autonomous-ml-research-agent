@@ -20,6 +20,7 @@ from experimentforge import __version__
 from experimentforge.data.loader import LoadedTask
 from experimentforge.domain.models import ExperimentSpec
 from experimentforge.research.baselines import run_baseline
+from experimentforge.tracking.base import RunTracker
 
 
 class ExecutionPolicyError(RuntimeError):
@@ -46,6 +47,7 @@ class RunRecord(BaseModel):
     mean_score: float
     std_score: float
     fold_count: int
+    tracking_run_id: str | None = None
     artifacts: tuple[ArtifactRecord, ...]
 
 
@@ -77,8 +79,9 @@ def _record(path: Path, relative_to: Path) -> ArtifactRecord:
 
 
 class ExperimentEngine:
-    def __init__(self, workspace_root: Path) -> None:
+    def __init__(self, workspace_root: Path, tracker: RunTracker | None = None) -> None:
         self.workspace_root = workspace_root.resolve()
+        self.tracker = tracker
 
     def _workspace(self, relative: str) -> Path:
         destination = (self.workspace_root / relative).resolve()
@@ -113,7 +116,12 @@ class ExperimentEngine:
             )
 
     def execute(
-        self, spec: ExperimentSpec, task: LoadedTask, *, max_splits: int | None = None
+        self,
+        spec: ExperimentSpec,
+        task: LoadedTask,
+        *,
+        max_splits: int | None = None,
+        parent_run_id: str | None = None,
     ) -> RunRecord:
         self._validate_task(spec, task)
         workspace = self._workspace(spec.workspace)
@@ -152,6 +160,17 @@ class ExperimentEngine:
             failure = {"error_type": type(error).__name__, "message": str(error)}
             _atomic_write(workspace / "failure.json", _canonical_json(failure))
             _atomic_write(workspace / "state.json", _canonical_json({"status": "failed"}))
+            if self.tracker is not None:
+                try:
+                    self.tracker.log_failed(spec, error, workspace, parent_run_id)
+                except Exception as tracking_error:
+                    tracking_failure = {
+                        "error_type": type(tracking_error).__name__,
+                        "message": str(tracking_error),
+                    }
+                    _atomic_write(
+                        workspace / "tracking-failure.json", _canonical_json(tracking_failure)
+                    )
             raise
         result_payload = asdict(result)
         _atomic_write(workspace / "result.json", _canonical_json(result_payload))
@@ -176,5 +195,8 @@ class ExperimentEngine:
             fold_count=len(result.fold_results),
             artifacts=artifacts,
         )
+        if self.tracker is not None:
+            tracking_run_id = self.tracker.log_completed(spec, record, workspace, parent_run_id)
+            record = record.model_copy(update={"tracking_run_id": tracking_run_id})
         _atomic_write(workspace / "run.json", _canonical_json(record.model_dump(mode="json")))
         return record

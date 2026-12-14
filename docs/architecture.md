@@ -40,6 +40,22 @@ Each run receives a new workspace under the configured root and atomically write
 Existing nonempty workspaces cannot be reused. A failure preserves its exception class and message
 for the future diagnosis-and-repair workflow.
 
+## Optimization and experiment tracking
+
+Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed
+trial cap, and a fixed number of official splits. Study identity is stable across process restarts.
+The original trial, split, and seed budget is stored as a study attribute; changing it during resume
+is rejected instead of silently expanding the search.
+
+MLflow uses a SQL-compatible metadata backend and a separately configured artifact root. A study is
+a parent run and each trial is a child run. Parameters, aggregate and fold metrics, dataset hashes,
+workspace references, failures, and artifacts are recorded. The deterministic mock/CI path needs no
+external tracking service.
+
+Candidate comparisons operate on identical `(repeat, fold)` pairs. Metric direction is normalized so
+positive deltas always favor the challenger, and seeded paired bootstrap intervals distinguish a
+clear improvement from an inconclusive score difference.
+
 ## Trust boundaries
 
 - Dataset acquisition is the only routine component allowed to access OpenML.

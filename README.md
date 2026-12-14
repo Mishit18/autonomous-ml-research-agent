@@ -32,6 +32,8 @@ experimentforge validate-config
 experimentforge validate-manifest
 experimentforge profile-task 125920
 experimentforge run-baseline 125920 --family linear --max-splits 1
+experimentforge optimize-task 361235 hist_gradient_boosting airfoil-study --trials 4 --max-splits 3
+experimentforge compare-runs baseline.json challenger.json comparison.json
 ```
 
 All required CI tests run without API keys, Ollama, a GPU, or network access.

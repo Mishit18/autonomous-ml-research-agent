@@ -1,0 +1,13 @@
+{
+  "baseline_family": "linear",
+  "bootstrap_improvement_probability": 1.0,
+  "challenger_family": "hist_gradient_boosting",
+  "confidence_high": 3.363487341544316,
+  "confidence_low": 3.022930228166454,
+  "decision": "challenger",
+  "metric": "rmse",
+  "oriented_mean_delta": 3.1807849821447287,
+  "paired_folds": 3,
+  "practical_threshold": 0.1,
+  "task_id": 361235
+}

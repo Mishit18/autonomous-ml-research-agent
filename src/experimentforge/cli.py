@@ -25,8 +25,11 @@ from experimentforge.data.openml import (
 )
 from experimentforge.domain.models import DatasetRef, ExperimentSpec, TaskType
 from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.research.baselines import run_baseline
+from experimentforge.research.comparison import compare_results, result_from_mapping
 from experimentforge.research.profiling import detect_split_overlap, profile_data
+from experimentforge.tracking.mlflow import MLflowTracker
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -45,6 +48,35 @@ def _manifest_entry(manifest: DatasetManifest, task_id: int) -> ManifestEntry:
 def _write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _dataset_ref(entry: ManifestEntry) -> DatasetRef:
+    return DatasetRef(
+        suite=entry.suite,  # type: ignore[arg-type]
+        task_id=entry.task_id,
+        dataset_id=entry.dataset_id,
+        dataset_version=entry.dataset_version,
+        target=entry.target,
+        task_type=entry.task_type,
+        sha256=entry.source_sha256,
+    )
+
+
+def _primary_metric(task_type: TaskType) -> str:
+    return {
+        TaskType.BINARY: "roc_auc",
+        TaskType.MULTICLASS: "log_loss",
+        TaskType.REGRESSION: "rmse",
+    }[task_type]
+
+
+def _tracker(database: Path | None, artifacts: Path) -> MLflowTracker | None:
+    if database is None:
+        return None
+    database.parent.mkdir(parents=True, exist_ok=True)
+    artifacts.mkdir(parents=True, exist_ok=True)
+    database_uri = f"sqlite:///{database.resolve().as_posix()}"
+    return MLflowTracker(database_uri, artifact_root_uri=artifacts.resolve().as_uri())
 
 
 @app.callback()
@@ -189,6 +221,8 @@ def execute_experiment(
     manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
     cache: Path = Path("data/cache"),
     workspace_root: Path = Path("artifacts/workspaces"),
+    mlflow_database: Path | None = None,
+    mlflow_artifacts: Path = Path("artifacts/mlflow"),
 ) -> None:
     """Compile and execute one allowlisted experiment specification."""
     decoded_parameters = json.loads(parameters)
@@ -197,28 +231,78 @@ def execute_experiment(
     manifest = _read_manifest(manifest_path)
     entry = _manifest_entry(manifest, task_id)
     loaded = load_task(entry, cache)
-    primary_metric = {
-        TaskType.BINARY: "roc_auc",
-        TaskType.MULTICLASS: "log_loss",
-        TaskType.REGRESSION: "rmse",
-    }[entry.task_type]
     spec = ExperimentSpec(
-        dataset=DatasetRef(
-            suite=entry.suite,  # type: ignore[arg-type]
-            task_id=entry.task_id,
-            dataset_id=entry.dataset_id,
-            dataset_version=entry.dataset_version,
-            target=entry.target,
-            task_type=entry.task_type,
-            sha256=entry.source_sha256,
-        ),
-        primary_metric=primary_metric,  # type: ignore[arg-type]
+        dataset=_dataset_ref(entry),
+        primary_metric=_primary_metric(entry.task_type),  # type: ignore[arg-type]
         model_family=family,  # type: ignore[arg-type]
         model_parameters=decoded_parameters,
         workspace=workspace,
     )
-    record = ExperimentEngine(workspace_root).execute(spec, loaded, max_splits=max_splits)
+    engine = ExperimentEngine(workspace_root, _tracker(mlflow_database, mlflow_artifacts))
+    record = engine.execute(spec, loaded, max_splits=max_splits)
     typer.echo(record.model_dump_json(indent=2))
+
+
+@app.command("optimize-task")
+def optimize_task(
+    task_id: int,
+    family: str,
+    workspace: str,
+    trials: int = typer.Option(20, min=1, max=100),
+    timeout_seconds: int = typer.Option(3_600, min=10, max=86_400),
+    max_splits: int = typer.Option(3, min=1, max=100),
+    seed: int = typer.Option(42, min=0),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    workspace_root: Path = Path("artifacts/workspaces"),
+    mlflow_database: Path | None = None,
+    mlflow_artifacts: Path = Path("artifacts/mlflow"),
+) -> None:
+    """Run or resume a seeded, single-worker, budgeted Optuna study."""
+    manifest = _read_manifest(manifest_path)
+    entry = _manifest_entry(manifest, task_id)
+    loaded = load_task(entry, cache)
+    base_spec = ExperimentSpec(
+        dataset=_dataset_ref(entry),
+        primary_metric=_primary_metric(entry.task_type),  # type: ignore[arg-type]
+        model_family=family,  # type: ignore[arg-type]
+        workspace=workspace,
+    )
+    engine = ExperimentEngine(workspace_root, _tracker(mlflow_database, mlflow_artifacts))
+    summary = OptunaStudyRunner(engine).run(
+        base_spec,
+        loaded,
+        StudyBudget(
+            max_trials=trials,
+            timeout_seconds=timeout_seconds,
+            max_splits=max_splits,
+            seed=seed,
+        ),
+    )
+    typer.echo(summary.model_dump_json(indent=2))
+
+
+@app.command("compare-runs")
+def compare_runs(
+    baseline: Path,
+    challenger: Path,
+    output: Path,
+    practical_threshold: float = typer.Option(0.0, min=0),
+    bootstrap_samples: int = typer.Option(2_000, min=100, max=100_000),
+    seed: int = typer.Option(42, min=0),
+) -> None:
+    """Compare fold-aligned result artifacts with a paired bootstrap."""
+    baseline_result = result_from_mapping(json.loads(baseline.read_text(encoding="utf-8")))
+    challenger_result = result_from_mapping(json.loads(challenger.read_text(encoding="utf-8")))
+    comparison = compare_results(
+        baseline_result,
+        challenger_result,
+        practical_threshold=practical_threshold,
+        bootstrap_samples=bootstrap_samples,
+        seed=seed,
+    )
+    _write_json(output, comparison.model_dump(mode="json"))
+    typer.echo(comparison.model_dump_json(indent=2))
 
 
 if __name__ == "__main__":

@@ -34,3 +34,21 @@ results, artifact digests, and run records produced by the allowlisted compiler.
   result on the same official fold.
 - Independent replays of both configurations produced a score delta of exactly 0.0.
 
+## Bounded optimization evidence
+
+`studies/airfoil-hgb-study` contains a four-trial, three-fold histogram-gradient-boosting study.
+The seeded search completed all four allowed trials and selected trial 3 at `1.5067` mean RMSE.
+Re-running the same command reopened the persisted study and executed zero additional trials.
+
+`studies/airfoil-linear-3fold` is the paired linear reference at `4.6875` mean RMSE. The committed
+comparison uses 5,000 paired bootstrap resamples and a practical RMSE threshold of `0.1`:
+
+- oriented mean improvement: `3.1808` RMSE;
+- 95% interval: `[3.0229, 3.3635]`;
+- improvement probability: `1.0`;
+- decision: `challenger`.
+
+The local MLflow database is intentionally excluded from Git. It was queried after execution and
+contained one finished study parent, four finished child trials sharing its parent ID, and a separate
+finished linear reference run. Trial artifacts and the statistical comparison are committed here.
+
