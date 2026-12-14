@@ -208,6 +208,7 @@ class ResearchRuntime:
                 max_splits=self.max_splits,
             )
             _atomic_json(draft_path, plan.model_dump(mode="json"))
+        if not output.is_file():
             _atomic_json(
                 output,
                 {"hypotheses": [item.model_dump(mode="json") for item in plan.hypotheses]},
@@ -294,6 +295,10 @@ class ResearchRuntime:
                 "experiment_succeeded": False,
                 "experiments_used": used + 1,
                 "failure_ref": self._relative(output),
+                "failure_history": [
+                    *state.get("failure_history", []),
+                    self._relative(output),
+                ],
             }
 
     def diagnose(self, state: dict[str, Any]) -> dict[str, Any]:
@@ -306,6 +311,10 @@ class ResearchRuntime:
         _atomic_json(output, diagnosis.model_dump(mode="json"))
         return {
             "diagnosis_ref": self._relative(output),
+            "diagnosis_history": [
+                *state.get("diagnosis_history", []),
+                self._relative(output),
+            ],
             "last_failure_repairable": diagnosis.repairable,
         }
 
@@ -330,6 +339,7 @@ class ResearchRuntime:
         return {
             "candidate_specs": [item.model_dump(mode="json") for item in specs],
             "repairs_used": used + 1,
+            "repair_history": [*state.get("repair_history", []), self._relative(output)],
         }
 
     def compare(self, state: dict[str, Any]) -> dict[str, Any]:

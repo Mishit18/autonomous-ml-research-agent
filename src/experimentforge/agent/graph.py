@@ -53,6 +53,9 @@ class GraphState(TypedDict, total=False):
     experiment_refs: list[str]
     failure_ref: str | None
     diagnosis_ref: str | None
+    failure_history: list[str]
+    diagnosis_history: list[str]
+    repair_history: list[str]
     comparison_ref: str | None
     champion_workspace: str | None
     replay_ref: str | None

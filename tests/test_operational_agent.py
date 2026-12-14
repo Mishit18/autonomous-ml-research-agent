@@ -143,6 +143,17 @@ def test_operational_graph_diagnoses_repairs_and_retries_timeout(
     assert completed.repairs_used == 1
     assert completed.experiments_used == 5
     assert completed.diagnosis_ref is None
+    assert len(completed.failure_history) == 1
+    assert len(completed.diagnosis_history) == 1
+    assert len(completed.repair_history) == 1
+    assert all(
+        (artifacts / reference).is_file()
+        for reference in (
+            *completed.failure_history,
+            *completed.diagnosis_history,
+            *completed.repair_history,
+        )
+    )
     assert any(event.node == "diagnose" for event in completed.audit_events)
     assert any(event.node == "repair" for event in completed.audit_events)
     assert completed.candidate_specs[0].model_parameters["max_iter"] == 100

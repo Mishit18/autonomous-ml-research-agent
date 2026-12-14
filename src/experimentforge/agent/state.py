@@ -68,6 +68,9 @@ class CampaignState(BaseModel):
     experiment_refs: list[str] = Field(default_factory=list)
     failure_ref: str | None = None
     diagnosis_ref: str | None = None
+    failure_history: list[str] = Field(default_factory=list)
+    diagnosis_history: list[str] = Field(default_factory=list)
+    repair_history: list[str] = Field(default_factory=list)
     comparison_ref: str | None = None
     champion_workspace: str | None = None
     replay_ref: str | None = None
