@@ -19,6 +19,22 @@ def test_validate_config_uses_offline_defaults() -> None:
     assert '"hosted_enabled": false' in result.stdout
 
 
+def test_operational_agent_cli_rejects_unknown_reasoning_provider() -> None:
+    result = CliRunner().invoke(
+        app,
+        [
+            "agent-start",
+            "361235",
+            "Improve validation performance with bounded experiments.",
+            "--operational",
+            "--reasoning-provider",
+            "remote-unknown",
+        ],
+    )
+    assert result.exit_code != 0
+    assert "reasoning provider must be 'ollama' or 'mock'" in result.output
+
+
 def test_checkpointed_agent_cli_start_status_and_approval_resume(tmp_path: Path) -> None:
     database = tmp_path / "campaigns.db"
     runner = CliRunner()

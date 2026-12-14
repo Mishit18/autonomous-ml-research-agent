@@ -13,9 +13,10 @@ class MockProvider:
         self._responses = responses
 
     def complete(self, prompt: str, response_type: type[ResponseT]) -> ResponseT:
-        if prompt not in self._responses:
+        response = self._responses.get(prompt, self._responses.get("*"))
+        if response is None:
             raise KeyError(f"no deterministic response registered for prompt: {prompt!r}")
-        return response_type.model_validate(self._responses[prompt])
+        return response_type.model_validate(response)
 
 
 class HealthResponse(BaseModel):

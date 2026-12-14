@@ -14,6 +14,7 @@ from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import DatasetRef, ExperimentSpec
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import IsolatedExperimentEngine, IsolatedWorkerError
+from experimentforge.providers.base import ReasoningProvider
 from experimentforge.reporting.evidence import (
     EvidenceClaim,
     EvidenceReport,
@@ -34,8 +35,11 @@ from experimentforge.research.diagnosis import (
     repair_specification,
 )
 from experimentforge.research.planning import (
+    PlanningAdvice,
     ResearchPlan,
+    apply_planning_advice,
     deterministic_plan,
+    planning_prompt,
     validate_research_plan,
 )
 from experimentforge.research.profiling import DataProfile, detect_split_overlap, profile_data
@@ -81,6 +85,8 @@ class ResearchRuntime:
         artifact_root: Path,
         engine: Engine,
         max_splits: int = 3,
+        reasoning_provider: ReasoningProvider | None = None,
+        reasoning_provider_name: str = "deterministic",
     ) -> None:
         self.manifest = manifest
         self.cache_root = cache_root.resolve()
@@ -88,6 +94,12 @@ class ResearchRuntime:
         self.artifact_root.mkdir(parents=True, exist_ok=True)
         self.engine = engine
         self.max_splits = max_splits
+        self.reasoning_provider = reasoning_provider
+        self.reasoning_provider_name = reasoning_provider_name
+        if reasoning_provider is None and reasoning_provider_name != "deterministic":
+            raise ValueError("a named reasoning provider requires a provider instance")
+        if reasoning_provider is not None and reasoning_provider_name == "deterministic":
+            raise ValueError("a provider instance requires a non-deterministic provider name")
         if engine.workspace_root != (self.artifact_root / "workspaces").resolve():
             raise ValueError("runtime engine must publish beneath artifact_root/workspaces")
 
@@ -200,18 +212,36 @@ class ResearchRuntime:
                 (self.artifact_root / str(state["profile_ref"])).read_text(encoding="utf-8")
             )
             baselines = tuple(self._read_result(item) for item in state["baseline_refs"])
-            plan = deterministic_plan(
+            template = deterministic_plan(
                 dataset=_dataset_ref(task.entry),
                 profile=profile,
                 baselines=baselines,
                 campaign_workspace=campaign_relative,
                 max_splits=self.max_splits,
             )
+            plan = template
+            if self.reasoning_provider is not None:
+                advice_path = campaign / "planning-advice.json"
+                if advice_path.is_file():
+                    advice = PlanningAdvice.model_validate_json(
+                        advice_path.read_text(encoding="utf-8")
+                    )
+                else:
+                    advice = self.reasoning_provider.complete(
+                        planning_prompt(profile=profile, baselines=baselines, template=template),
+                        PlanningAdvice,
+                    )
+                    _atomic_json(advice_path, advice.model_dump(mode="json"))
+                plan = apply_planning_advice(template, advice)
             _atomic_json(draft_path, plan.model_dump(mode="json"))
         if not output.is_file():
             _atomic_json(
                 output,
-                {"hypotheses": [item.model_dump(mode="json") for item in plan.hypotheses]},
+                {
+                    "hypotheses": [item.model_dump(mode="json") for item in plan.hypotheses],
+                    "reasoning_provider": self.reasoning_provider_name,
+                    "executable_plan_source": "deterministic_policy_compiler",
+                },
             )
         return {
             "hypotheses_ref": self._relative(output),

@@ -48,6 +48,9 @@ from experimentforge.execution.sandbox import (
     WorkerRequest,
 )
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
+from experimentforge.providers.base import ReasoningProvider
+from experimentforge.providers.mock import MockProvider
+from experimentforge.providers.ollama import OllamaProvider
 from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
 from experimentforge.research.benchmark import (
@@ -116,7 +119,52 @@ def _operational_runtime(
     artifact_root: Path,
     control_root: Path,
     worker_image: str,
+    reasoning_provider: str,
 ) -> ResearchRuntime:
+    provider: ReasoningProvider
+    if reasoning_provider == "ollama":
+        provider = OllamaProvider()
+    elif reasoning_provider == "mock":
+        provider = MockProvider(
+            {
+                "*": {
+                    "hypotheses": [
+                        {
+                            "hypothesis_id": "H01",
+                            "category": "model_class",
+                            "statement": (
+                                "Bounded gradient boosting may capture stable nonlinear "
+                                "interactions."
+                            ),
+                            "rationale": (
+                                "The measured profile and linear baseline justify testing a "
+                                "nonlinear learner on identical fixed folds."
+                            ),
+                            "expected_direction": "improve",
+                            "evidence_refs": ["profile:feature-types", "baseline:linear"],
+                            "priority": 5,
+                        },
+                        {
+                            "hypothesis_id": "H02",
+                            "category": "model_class",
+                            "statement": (
+                                "A randomized tree ensemble provides a distinct nonlinear "
+                                "comparison."
+                            ),
+                            "rationale": (
+                                "The measured profile supports a bounded ensemble comparison "
+                                "without changing data, folds, or resource policy."
+                            ),
+                            "expected_direction": "inconclusive",
+                            "evidence_refs": ["profile:rows-features", "baseline:dummy"],
+                            "priority": 4,
+                        },
+                    ]
+                }
+            }
+        )
+    else:
+        raise typer.BadParameter("reasoning provider must be 'ollama' or 'mock'")
     return ResearchRuntime(
         manifest=_read_manifest(manifest_path),
         cache_root=cache,
@@ -128,6 +176,8 @@ def _operational_runtime(
             cache_root=cache,
             control_root=control_root,
         ),
+        reasoning_provider=provider,
+        reasoning_provider_name=reasoning_provider,
     )
 
 
@@ -143,6 +193,7 @@ def agent_start(
     artifact_root: Path = Path("artifacts"),
     control_root: Path = Path("artifacts/agent-worker-control"),
     worker_image: str = "experimentforge-worker:dev",
+    reasoning_provider: str = "ollama",
 ) -> None:
     """Start a checkpointed bounded research workflow."""
     initial = CampaignState(
@@ -158,6 +209,7 @@ def agent_start(
             artifact_root=artifact_root,
             control_root=control_root,
             worker_image=worker_image,
+            reasoning_provider=reasoning_provider,
         )
         if operational
         else None
@@ -193,6 +245,7 @@ def agent_resume(
     artifact_root: Path = Path("artifacts"),
     control_root: Path = Path("artifacts/agent-worker-control"),
     worker_image: str = "experimentforge-worker:dev",
+    reasoning_provider: str = "ollama",
 ) -> None:
     """Resume a paused campaign, optionally recording independent approval."""
     runtime = (
@@ -202,6 +255,7 @@ def agent_resume(
             artifact_root=artifact_root,
             control_root=control_root,
             worker_image=worker_image,
+            reasoning_provider=reasoning_provider,
         )
         if operational
         else None

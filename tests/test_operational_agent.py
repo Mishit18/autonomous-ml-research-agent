@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -12,6 +13,7 @@ from experimentforge.data.loader import LoadedTask
 from experimentforge.data.openml import DatasetManifest
 from experimentforge.domain.models import ExperimentSpec
 from experimentforge.execution.engine import ExperimentEngine, RunRecord
+from experimentforge.providers.mock import MockProvider
 from tests.test_execution_engine import loaded_task
 
 
@@ -31,12 +33,67 @@ def test_operational_graph_runs_real_artifact_backed_workflow_and_recovers(
             engine=ExperimentEngine(tmp_path / "wrong-workspace-root"),
             max_splits=1,
         )
+    with pytest.raises(ValueError, match="named reasoning provider"):
+        ResearchRuntime(
+            manifest=DatasetManifest(entries=(task.entry,)),
+            cache_root=cache,
+            artifact_root=artifacts,
+            engine=ExperimentEngine(artifacts / "workspaces"),
+            max_splits=1,
+            reasoning_provider_name="mock",
+        )
+    with pytest.raises(ValueError, match="non-deterministic provider name"):
+        ResearchRuntime(
+            manifest=DatasetManifest(entries=(task.entry,)),
+            cache_root=cache,
+            artifact_root=artifacts,
+            engine=ExperimentEngine(artifacts / "workspaces"),
+            max_splits=1,
+            reasoning_provider=MockProvider({}),
+        )
     runtime = ResearchRuntime(
         manifest=DatasetManifest(entries=(task.entry,)),
         cache_root=cache,
         artifact_root=artifacts,
         engine=ExperimentEngine(artifacts / "workspaces"),
         max_splits=1,
+        reasoning_provider=MockProvider(
+            {
+                "*": {
+                    "hypotheses": [
+                        {
+                            "hypothesis_id": "H01",
+                            "category": "model_class",
+                            "statement": (
+                                "Mock advice tests a bounded nonlinear boosting challenger."
+                            ),
+                            "rationale": (
+                                "The profile and measured linear baseline support this controlled "
+                                "comparison."
+                            ),
+                            "expected_direction": "improve",
+                            "evidence_refs": ["profile:feature-types", "baseline:linear"],
+                            "priority": 5,
+                        },
+                        {
+                            "hypothesis_id": "H02",
+                            "category": "model_class",
+                            "statement": (
+                                "Mock advice tests a distinct randomized ensemble challenger."
+                            ),
+                            "rationale": (
+                                "The profile and dummy baseline support this second bounded "
+                                "comparison."
+                            ),
+                            "expected_direction": "inconclusive",
+                            "evidence_refs": ["profile:rows-features", "baseline:dummy"],
+                            "priority": 4,
+                        },
+                    ]
+                }
+            }
+        ),
+        reasoning_provider_name="mock",
     )
     database = tmp_path / "campaigns.db"
     initial = CampaignState(
@@ -68,6 +125,12 @@ def test_operational_graph_runs_real_artifact_backed_workflow_and_recovers(
         snapshot = recovered.snapshot(completed.campaign_id)
     assert snapshot == completed
     assert len(snapshot.audit_events) == 12
+    hypothesis_bundle = json.loads(
+        (artifacts / str(completed.hypotheses_ref)).read_text(encoding="utf-8")
+    )
+    assert hypothesis_bundle["reasoning_provider"] == "mock"
+    assert hypothesis_bundle["executable_plan_source"] == "deterministic_policy_compiler"
+    assert (artifacts / f"campaigns/{completed.campaign_id}/planning-advice.json").is_file()
     payload = completed.model_dump(mode="json")
     assert (artifacts / runtime.profile(payload)["profile_ref"]).is_file()
     assert runtime.leakage(payload)["profile_ref"] == completed.profile_ref

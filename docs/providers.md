@@ -5,9 +5,16 @@ Ollama is the local default. Its adapter uses only the fixed loopback endpoint
 schema, and fixes temperature to zero and seed to 42. No remote URL can be supplied through a plan
 or prompt.
 
-GitHub CI explicitly overrides the provider to `mock`. `MockProvider` resolves only pre-registered
-prompt/response fixtures and fails on every unknown prompt, making CI and replay independent of
-network access, model availability, and sampling behavior.
+GitHub CI explicitly overrides the provider to `mock`. `MockProvider` resolves exact registered
+fixtures or an explicitly registered wildcard fixture and otherwise fails on unknown prompts,
+making CI and replay independent of network access, model availability, and sampling behavior.
+
+The operational graph sends only a canonical profile/baseline evidence envelope and requests typed
+`PlanningAdvice`. Evidence is labelled untrusted. Advice must preserve the compiler's hypothesis IDs
+exactly and may change narrative fields only; the provider cannot emit executable experiment
+specifications. The deterministic compiler retains sole authority over dataset identity, folds,
+preprocessing, models, parameters, resources, workspaces, and budgets. Validated advice and provider
+identity are persisted beside the campaign for audit and idempotent recovery.
 
 The hosted adapter is intentionally incomplete without user configuration:
 

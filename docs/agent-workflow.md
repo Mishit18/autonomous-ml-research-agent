@@ -57,7 +57,8 @@ sequence, and detail.
 Two explicitly tagged modes share the control contract. `semantic` is the deterministic offline
 contract harness used by the 400-case suite. `operational` connects every node to the real artifact-
 backed implementations: pinned task loading, profiling and split-overlap detection, dummy/linear
-baselines, deterministic hypotheses and plan validation, per-candidate isolated execution,
+baselines, schema-constrained provider advice plus deterministic plan compilation and validation,
+per-candidate isolated execution,
 diagnosis/repair, paired comparison, exact isolated replay, and citation-verified report export.
 Mode mismatch fails before graph invocation, so an operational checkpoint cannot be resumed through
 the semantic harness.
@@ -68,8 +69,14 @@ Run a real isolated campaign with:
 experimentforge agent-start 361235 `
   "Improve validation performance with reproducible evidence." `
   --operational `
+  --reasoning-provider ollama `
   --worker-image <worker-image-or-immutable-id>
 ```
+
+Ollama is the local default. CI and offline replay select `--reasoning-provider mock`; the mock uses
+the same typed response and policy boundary without a network call. Advice may change narrative
+hypotheses only. Dataset identity, preprocessing, model families, parameters, paths, resources, and
+budgets are compiled deterministically and then validated before execution.
 
 Each candidate is one checkpointed loop iteration. Plan length, experiment count, repair count,
 graph steps, resources, and wall time remain bounded. Artifact-producing operations are idempotent:

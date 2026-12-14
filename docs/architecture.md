@@ -11,8 +11,9 @@ ExperimentForge separates its control plane from experiment execution.
 5. MLflow stores parameters, metrics, provenance, models, and artifacts.
 6. Reports cite immutable artifact identifiers rather than unverified agent prose.
 
-The LLM may propose hypotheses and plans. It never computes authoritative metrics, approves its own
-policy exceptions, constructs shell commands, or writes outside the approved workspace.
+The reasoning provider may propose schema-constrained hypothesis narratives. A deterministic policy
+compiler alone creates executable plans. Provider output can never select parameters, resources,
+paths, tools, or commands; it also never computes authoritative metrics or approves exceptions.
 
 ## Deterministic research layer
 
@@ -57,6 +58,10 @@ library-managed storage schemas.
 Reasoning is provider-neutral: Ollama is the loopback-only local default, CI uses a deterministic
 mock, and hosted inference is fail-closed behind enablement, a key, an injected transport, atomic
 pre-call reservation, and the USD 5 lifetime ledger. See [`providers.md`](providers.md).
+The operational graph persists validated advice and records its provider in the hypothesis bundle.
+The prompt marks profile evidence as untrusted, structured output rejects unknown fields, required
+hypothesis IDs must match exactly, and executable specifications remain byte-identical to the
+deterministic template.
 
 Hypothesis and plan contracts, evidence-based policy validation, deterministic diagnosis, and
 allowlisted bounded repairs are documented in
