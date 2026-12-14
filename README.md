@@ -16,6 +16,7 @@ by default, and capped at a lifetime $5.
 The foundation, locked dataset layer, profiling/leakage checks, deterministic baselines, typed
 experiment compiler, bounded Optuna search, MLflow-compatible tracking, statistical comparison,
 bounded PyTorch MLP, isolated Docker workers, and the durable LangGraph control state machine are
+implemented. Typed hypothesis/plan validation and deterministic bounded diagnosis/repair are also
 implemented. The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this

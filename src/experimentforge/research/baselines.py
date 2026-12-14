@@ -24,7 +24,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import log_loss, mean_squared_error, roc_auc_score
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import LabelEncoder, OneHotEncoder, OrdinalEncoder, StandardScaler
 
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.domain.models import TaskType
@@ -64,13 +64,31 @@ class BaselineResult:
     std_score: float
 
 
-def _preprocessor(features: pd.DataFrame, family: ModelFamily) -> ColumnTransformer:
+def _preprocessor(
+    features: pd.DataFrame,
+    family: ModelFamily,
+    *,
+    numeric_imputer: Literal["mean", "median"],
+    categorical_imputer: Literal["most_frequent", "constant"],
+    categorical_encoder: Literal["one_hot", "ordinal"],
+    scale_numeric: bool,
+) -> ColumnTransformer:
     numeric = list(features.select_dtypes(include="number").columns)
     categorical = [column for column in features.columns if column not in numeric]
-    numeric_steps: list[tuple[str, BaseEstimator]] = [("imputer", SimpleImputer(strategy="median"))]
-    if family in {"linear", "mlp"}:
+    numeric_steps: list[tuple[str, BaseEstimator]] = [
+        ("imputer", SimpleImputer(strategy=numeric_imputer))
+    ]
+    if scale_numeric or family in {"linear", "mlp"}:
         numeric_steps.append(("scaler", StandardScaler()))
     dense_histogram = family in {"hist_gradient_boosting", "mlp"}
+    encoder: BaseEstimator
+    if categorical_encoder == "ordinal":
+        encoder = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
+    else:
+        encoder = OneHotEncoder(
+            handle_unknown="ignore",
+            sparse_output=not dense_histogram,
+        )
     return ColumnTransformer(
         transformers=[
             ("numeric", Pipeline(numeric_steps), numeric),
@@ -78,14 +96,14 @@ def _preprocessor(features: pd.DataFrame, family: ModelFamily) -> ColumnTransfor
                 "categorical",
                 Pipeline(
                     [
-                        ("imputer", SimpleImputer(strategy="most_frequent")),
                         (
-                            "encoder",
-                            OneHotEncoder(
-                                handle_unknown="ignore",
-                                sparse_output=not dense_histogram,
+                            "imputer",
+                            SimpleImputer(
+                                strategy=categorical_imputer,
+                                fill_value="<MISSING>",
                             ),
                         ),
+                        ("encoder", encoder),
                     ]
                 ),
                 categorical,
@@ -189,12 +207,26 @@ def _evaluate_fold(
     seed: int,
     parameters: dict[str, ParameterValue],
     use_gpu: bool,
+    numeric_imputer: Literal["mean", "median"],
+    categorical_imputer: Literal["most_frequent", "constant"],
+    categorical_encoder: Literal["one_hot", "ordinal"],
+    scale_numeric: bool,
 ) -> tuple[str, bool, FoldResult]:
     train_indices = list(split.train_indices)
     test_indices = list(split.test_indices)
     pipeline = Pipeline(
         [
-            ("preprocessor", _preprocessor(task.features, family)),
+            (
+                "preprocessor",
+                _preprocessor(
+                    task.features,
+                    family,
+                    numeric_imputer=numeric_imputer,
+                    categorical_imputer=categorical_imputer,
+                    categorical_encoder=categorical_encoder,
+                    scale_numeric=scale_numeric,
+                ),
+            ),
             ("model", _model(task.entry.task_type, family, seed, parameters, use_gpu)),
         ]
     )
@@ -238,6 +270,10 @@ def run_baseline(
     max_splits: int | None = None,
     parameters: dict[str, ParameterValue] | None = None,
     use_gpu: bool = False,
+    numeric_imputer: Literal["mean", "median"] = "median",
+    categorical_imputer: Literal["most_frequent", "constant"] = "most_frequent",
+    categorical_encoder: Literal["one_hot", "ordinal"] = "one_hot",
+    scale_numeric: bool = False,
 ) -> BaselineResult:
     if max_splits is not None and max_splits < 1:
         raise ValueError("max_splits must be positive")
@@ -250,7 +286,17 @@ def run_baseline(
     normalized_parameters = parameters or {}
     evaluated = [
         _evaluate_fold(
-            task, target, split, family, seed + index, normalized_parameters, use_gpu
+            task,
+            target,
+            split,
+            family,
+            seed + index,
+            normalized_parameters,
+            use_gpu,
+            numeric_imputer,
+            categorical_imputer,
+            categorical_encoder,
+            scale_numeric,
         )
         for index, split in enumerate(chosen_splits)
     ]

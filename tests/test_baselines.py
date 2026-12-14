@@ -115,3 +115,22 @@ def test_tree_and_boosting_models_execute_for_regression(family: str) -> None:
     )
     assert result.metric == "rmse"
     assert result.mean_score >= 0
+
+
+def test_typed_preprocessing_choices_are_executable() -> None:
+    loaded = task(TaskType.BINARY)
+    features = loaded.features.copy()
+    features.loc[0, "number"] = None
+    features.loc[1, "category"] = None
+    features.loc[16, "category"] = "unseen"
+    configured = LoadedTask(loaded.entry, features, loaded.target, loaded.splits)
+    result = run_baseline(
+        configured,
+        "linear",
+        max_splits=1,
+        numeric_imputer="mean",
+        categorical_imputer="constant",
+        categorical_encoder="ordinal",
+        scale_numeric=True,
+    )
+    assert result.metric == "roc_auc"

@@ -151,6 +151,10 @@ class ExperimentEngine:
                     max_splits=max_splits,
                     parameters=spec.model_parameters,
                     use_gpu=spec.use_gpu,
+                    numeric_imputer=spec.numeric_imputer,
+                    categorical_imputer=spec.categorical_imputer,
+                    categorical_encoder=spec.categorical_encoder,
+                    scale_numeric=spec.scale_numeric,
                 )
             if result.metric != spec.primary_metric:
                 raise ExecutionPolicyError(
