@@ -195,6 +195,46 @@ def test_isolated_engine_publishes_only_verified_worker_output(tmp_path: Path) -
     assert (tmp_path / "control/outcomes" / f"{spec.experiment_id}.json").is_file()
 
 
+def test_isolated_engine_exact_replay_uses_worker_and_verifies_source(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+
+    def run_worker(worker_request: WorkerRequest, **kwargs: object) -> WorkerOutcome:
+        output_root = kwargs["output_root"]
+        assert isinstance(output_root, Path)
+        ExperimentEngine(output_root).execute(
+            worker_request.spec,
+            loaded_task(),
+            max_splits=worker_request.max_splits,
+        )
+        return WorkerOutcome(
+            container_name="bounded-worker",
+            exit_code=0,
+            timed_out=False,
+            stdout="ok",
+            stderr="",
+        )
+
+    runner.run.side_effect = run_worker
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+    )
+    engine.execute(specification("source", "linear"), loaded_task(), max_splits=1)
+    replay = engine.replay("source", "replay", loaded_task(), max_splits=1)
+    assert replay.agreement
+    assert replay.max_absolute_delta == 0.0
+    assert replay.source_experiment_id != replay.replay_experiment_id
+    assert (tmp_path / "published/replay/replay.json").is_file()
+    assert runner.run.call_count == 2
+
+
 def test_isolated_engine_never_publishes_timed_out_output(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text("{}")

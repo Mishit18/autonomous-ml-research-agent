@@ -50,6 +50,7 @@ from experimentforge.research.baselines import run_baseline
 from experimentforge.research.benchmark import (
     BenchmarkProtocol,
     BenchmarkRunner,
+    replay_benchmark_champions,
     validate_benchmark_freeze,
     verify_benchmark_evidence,
 )
@@ -542,6 +543,45 @@ def benchmark_verify(
     if output is not None:
         _write_json(output, verification.model_dump(mode="json"))
     typer.echo(verification.model_dump_json(indent=2))
+
+
+@app.command("benchmark-replay-champions")
+def benchmark_replay_champions(
+    benchmark_root: Path,
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    worker_image: str = "experimentforge-worker:dev",
+    control_root: Path = Path("artifacts/benchmark-replay-control"),
+    freeze_path: Path = Path("data/benchmarks/benchmark-v2-freeze.json"),
+    tolerance: float = 1e-12,
+) -> None:
+    """Run or resume isolated exact replays of all locked benchmark champions."""
+    protocol = BenchmarkProtocol(partition="locked")
+    validate_benchmark_freeze(
+        freeze_path,
+        protocol=protocol,
+        manifest_path=manifest_path,
+        worker_image=worker_image,
+        repository_root=Path.cwd(),
+    )
+    summary = replay_benchmark_champions(
+        benchmark_root,
+        manifest=_read_manifest(manifest_path),
+        cache_root=cache,
+        engine=IsolatedExperimentEngine(
+            benchmark_root / "workspaces",
+            runner=DockerWorkerRunner(
+                DockerWorkerPolicy(image=worker_image, require_immutable_image=True)
+            ),
+            manifest_file=manifest_path,
+            cache_root=cache,
+            control_root=control_root,
+        ),
+        tolerance=tolerance,
+    )
+    typer.echo(summary.model_dump_json(indent=2, exclude={"outcomes"}))
+    if not summary.passed:
+        raise typer.Exit(code=1)
 
 
 @app.command("evaluate-locked")

@@ -2,16 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
 from pathlib import Path
 from typing import Annotated
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from experimentforge.domain.models import ExperimentSpec
-from experimentforge.execution.engine import ExecutionPolicyError, ExperimentEngine, RunRecord
+from experimentforge.execution.engine import (
+    ExecutionPolicyError,
+    ExperimentEngine,
+    ReplayRecord,
+    RunRecord,
+    _atomic_write,
+    _canonical_json,
+)
 
 
 class SandboxPolicyError(RuntimeError):
@@ -294,3 +303,57 @@ class IsolatedExperimentEngine:
                 break
             current = current.parent
         return self._published.verify_workspace(spec.workspace)
+
+    def replay(
+        self,
+        source_workspace: str,
+        replay_workspace: str,
+        task: object,
+        *,
+        tolerance: float = 1e-12,
+        max_splits: int | None = None,
+    ) -> ReplayRecord:
+        """Hash-verify and replay a source run through the isolated worker."""
+        if tolerance < 0:
+            raise ValueError("replay tolerance cannot be negative")
+        source = (self.workspace_root / source_workspace).resolve()
+        source_run = self.verify_workspace(source_workspace)
+        source_spec = ExperimentSpec.model_validate_json(
+            (source / "spec.json").read_text(encoding="utf-8")
+        )
+        replay_spec = source_spec.model_copy(
+            update={"experiment_id": uuid4(), "workspace": replay_workspace}
+        )
+        effective_max_splits = max_splits if max_splits is not None else source_run.max_splits
+        replay_run = self.execute(replay_spec, task, max_splits=effective_max_splits)
+        source_result = json.loads((source / "result.json").read_text(encoding="utf-8"))
+        replay_directory = (self.workspace_root / replay_workspace).resolve()
+        replay_result = json.loads(
+            (replay_directory / "result.json").read_text(encoding="utf-8")
+        )
+        source_folds = source_result["fold_results"]
+        replay_folds = replay_result["fold_results"]
+        source_keys = [(item["repeat"], item["fold"]) for item in source_folds]
+        replay_keys = [(item["repeat"], item["fold"]) for item in replay_folds]
+        if source_keys != replay_keys or not source_keys:
+            raise ExecutionPolicyError("replay fold identities differ from the source run")
+        deltas = [
+            abs(float(source_item["score"]) - float(replay_item["score"]))
+            for source_item, replay_item in zip(source_folds, replay_folds, strict=True)
+        ]
+        record = ReplayRecord(
+            source_workspace=source_workspace,
+            replay_workspace=replay_workspace,
+            source_experiment_id=source_run.experiment_id,
+            replay_experiment_id=replay_run.experiment_id,
+            metric=source_run.metric,
+            fold_count=len(deltas),
+            tolerance=tolerance,
+            max_absolute_delta=max(deltas),
+            agreement=max(deltas) <= tolerance,
+            verified_source_artifacts=source_run.artifacts,
+        )
+        _atomic_write(
+            replay_directory / "replay.json", _canonical_json(record.model_dump(mode="json"))
+        )
+        return record

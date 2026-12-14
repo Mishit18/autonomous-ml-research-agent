@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from experimentforge.data.loader import LoadedTask, load_task
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import DatasetRef, ExperimentResources, ExperimentSpec, TaskType
-from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.execution.engine import ExperimentEngine, ReplayRecord
 from experimentforge.execution.sandbox import IsolatedExperimentEngine
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.research.baselines import BaselineResult
@@ -239,6 +239,28 @@ class BenchmarkEvidenceVerification(BaseModel):
     passed: Literal[True]
 
 
+class BenchmarkReplayOutcome(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    task_id: int
+    champion_family: str
+    replay: ReplayRecord
+
+
+class BenchmarkReplaySummary(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal[1] = 1
+    protocol_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    requested_tasks: int
+    completed_replays: int
+    agreements: int
+    agreement_rate: float
+    required_agreement_rate: float
+    outcomes: tuple[BenchmarkReplayOutcome, ...]
+    passed: bool
+
+
 def verify_benchmark_evidence(
     output_root: Path,
     *,
@@ -340,6 +362,94 @@ def verify_benchmark_evidence(
         workspace_hashes_verified=True,
         passed=True,
     )
+
+
+def replay_benchmark_champions(
+    output_root: Path,
+    *,
+    manifest: DatasetManifest,
+    cache_root: Path,
+    engine: IsolatedExperimentEngine,
+    tolerance: float = 1e-12,
+    required_agreement_rate: float = 0.95,
+) -> BenchmarkReplaySummary:
+    """Run or resume exact isolated replays of every persisted benchmark champion."""
+
+    if not 0 <= required_agreement_rate <= 1:
+        raise ValueError("required agreement rate must be between zero and one")
+    root = output_root.resolve()
+    if engine.workspace_root != (root / "workspaces").resolve():
+        raise ValueError("replay engine workspace root differs from benchmark output root")
+    benchmark = BenchmarkSummary.model_validate_json(
+        (root / "summary.json").read_text(encoding="utf-8")
+    )
+    if benchmark.protocol.partition != "locked" or benchmark.failures:
+        raise ValueError("champion replay requires a complete locked benchmark")
+    entries = {entry.task_id: entry for entry in manifest.entries}
+    outcomes: list[BenchmarkReplayOutcome] = []
+    for task_result in benchmark.tasks:
+        if task_result.task_id not in entries:
+            raise ValueError(f"task {task_result.task_id} is absent from the manifest")
+        replay_workspace = f"replays/task-{task_result.task_id}/champion"
+        outcome_path = root / "replay" / "tasks" / f"task-{task_result.task_id}.json"
+        replay_path = engine.workspace_root / replay_workspace / "replay.json"
+        if outcome_path.is_file():
+            outcome = BenchmarkReplayOutcome.model_validate_json(
+                outcome_path.read_text(encoding="utf-8")
+            )
+        elif replay_path.is_file():
+            engine.verify_workspace(task_result.champion_workspace)
+            engine.verify_workspace(replay_workspace)
+            replay = ReplayRecord.model_validate_json(replay_path.read_text(encoding="utf-8"))
+            outcome = BenchmarkReplayOutcome(
+                task_id=task_result.task_id,
+                champion_family=task_result.champion_family,
+                replay=replay,
+            )
+            _write_json(outcome_path, outcome.model_dump(mode="json"))
+        else:
+            task = load_task(entries[task_result.task_id], cache_root)
+            replay = engine.replay(
+                task_result.champion_workspace,
+                replay_workspace,
+                task,
+                tolerance=tolerance,
+                max_splits=benchmark.protocol.max_splits,
+            )
+            outcome = BenchmarkReplayOutcome(
+                task_id=task_result.task_id,
+                champion_family=task_result.champion_family,
+                replay=replay,
+            )
+            _write_json(outcome_path, outcome.model_dump(mode="json"))
+        if (
+            outcome.task_id != task_result.task_id
+            or outcome.champion_family != task_result.champion_family
+            or outcome.replay.source_workspace != task_result.champion_workspace
+            or outcome.replay.replay_workspace != replay_workspace
+            or outcome.replay.tolerance != tolerance
+        ):
+            raise ValueError(f"persisted replay for task {task_result.task_id} is inconsistent")
+        engine.verify_workspace(task_result.champion_workspace)
+        engine.verify_workspace(replay_workspace)
+        outcomes.append(outcome)
+    agreements = sum(outcome.replay.agreement for outcome in outcomes)
+    agreement_rate = agreements / len(outcomes) if outcomes else 0.0
+    result = BenchmarkReplaySummary(
+        protocol_sha256=benchmark.protocol_sha256,
+        requested_tasks=len(benchmark.tasks),
+        completed_replays=len(outcomes),
+        agreements=agreements,
+        agreement_rate=agreement_rate,
+        required_agreement_rate=required_agreement_rate,
+        outcomes=tuple(outcomes),
+        passed=(
+            len(outcomes) == len(benchmark.tasks)
+            and agreement_rate >= required_agreement_rate
+        ),
+    )
+    _write_json(root / "replay" / "summary.json", result.model_dump(mode="json"))
+    return result
 
 
 def _write_json(path: Path, payload: object) -> None:
