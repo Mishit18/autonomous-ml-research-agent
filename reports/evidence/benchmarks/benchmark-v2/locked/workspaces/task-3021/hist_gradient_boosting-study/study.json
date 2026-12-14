@@ -1,0 +1,68 @@
+{
+  "best_parameters": {
+    "l2_regularization": 0.015509913987594319,
+    "learning_rate": 0.03574712922600244,
+    "max_iter": 300,
+    "max_leaf_nodes": 97
+  },
+  "best_score": 0.9988321966241621,
+  "best_trial": 0,
+  "completed_trials": 3,
+  "direction": "maximize",
+  "requested_trials": 4,
+  "study_name": "task-3021-hist_gradient_boosting-4c51a35013b1",
+  "trials": [
+    {
+      "experiment_id": "845b93ea-89dd-4d12-9bb4-bc1a7eefea7c",
+      "number": 0,
+      "parameters": {
+        "l2_regularization": 0.015509913987594319,
+        "learning_rate": 0.03574712922600244,
+        "max_iter": 300,
+        "max_leaf_nodes": 97
+      },
+      "score": 0.9988321966241621,
+      "state": "complete",
+      "workspace": "task-3021/hist_gradient_boosting-study/trial-0000"
+    },
+    {
+      "experiment_id": "8647cb38-bc24-40b8-aa6a-c478d5a0544f",
+      "number": 1,
+      "parameters": {
+        "l2_regularization": 1.156732719914599,
+        "learning_rate": 0.01700037298921102,
+        "max_iter": 50,
+        "max_leaf_nodes": 21
+      },
+      "score": 0.9977584446881623,
+      "state": "complete",
+      "workspace": "task-3021/hist_gradient_boosting-study/trial-0001"
+    },
+    {
+      "experiment_id": "5a0b41a1-55d9-4626-95cf-e6c5c60d0be3",
+      "number": 2,
+      "parameters": {
+        "l2_regularization": 6.156997328235206,
+        "learning_rate": 0.07725378389307355,
+        "max_iter": 250,
+        "max_leaf_nodes": 17
+      },
+      "score": 0.9987449685146551,
+      "state": "complete",
+      "workspace": "task-3021/hist_gradient_boosting-study/trial-0002"
+    },
+    {
+      "experiment_id": "1a081d32-a5b8-41f3-b03e-f82913d6a55e",
+      "number": 3,
+      "parameters": {
+        "l2_regularization": 1.922346047064365e-05,
+        "learning_rate": 0.16967533607196555,
+        "max_iter": 100,
+        "max_leaf_nodes": 35
+      },
+      "score": 0.998590314369088,
+      "state": "pruned",
+      "workspace": "task-3021/hist_gradient_boosting-study/trial-0003"
+    }
+  ]
+}

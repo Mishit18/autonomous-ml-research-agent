@@ -1,0 +1,68 @@
+{
+  "best_parameters": {
+    "l2_regularization": 6.156997328235206,
+    "learning_rate": 0.07725378389307355,
+    "max_iter": 250,
+    "max_leaf_nodes": 17
+  },
+  "best_score": 0.1360975417869517,
+  "best_trial": 2,
+  "completed_trials": 3,
+  "direction": "minimize",
+  "requested_trials": 4,
+  "study_name": "task-45-hist_gradient_boosting-af0576667baf",
+  "trials": [
+    {
+      "experiment_id": "08f46d88-d7c2-42a0-9a9b-a1706d0012be",
+      "number": 0,
+      "parameters": {
+        "l2_regularization": 0.015509913987594319,
+        "learning_rate": 0.03574712922600244,
+        "max_iter": 300,
+        "max_leaf_nodes": 97
+      },
+      "score": 0.19315690275051553,
+      "state": "complete",
+      "workspace": "task-45/hist_gradient_boosting-study/trial-0000"
+    },
+    {
+      "experiment_id": "89b2a405-f1c9-4d51-b210-6bece8f1b8b5",
+      "number": 1,
+      "parameters": {
+        "l2_regularization": 1.156732719914599,
+        "learning_rate": 0.01700037298921102,
+        "max_iter": 50,
+        "max_leaf_nodes": 21
+      },
+      "score": 0.3009550076734,
+      "state": "complete",
+      "workspace": "task-45/hist_gradient_boosting-study/trial-0001"
+    },
+    {
+      "experiment_id": "caf9cc21-d8b4-446d-a76b-108404de2cd7",
+      "number": 2,
+      "parameters": {
+        "l2_regularization": 6.156997328235206,
+        "learning_rate": 0.07725378389307355,
+        "max_iter": 250,
+        "max_leaf_nodes": 17
+      },
+      "score": 0.1360975417869517,
+      "state": "complete",
+      "workspace": "task-45/hist_gradient_boosting-study/trial-0002"
+    },
+    {
+      "experiment_id": "de386a3a-153f-48ef-9465-579a8c40b8cd",
+      "number": 3,
+      "parameters": {
+        "l2_regularization": 1.922346047064365e-05,
+        "learning_rate": 0.16967533607196555,
+        "max_iter": 100,
+        "max_leaf_nodes": 35
+      },
+      "score": 0.2343960906414716,
+      "state": "pruned",
+      "workspace": "task-45/hist_gradient_boosting-study/trial-0003"
+    }
+  ]
+}

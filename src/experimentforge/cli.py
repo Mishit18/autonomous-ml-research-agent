@@ -51,6 +51,7 @@ from experimentforge.research.benchmark import (
     BenchmarkProtocol,
     BenchmarkRunner,
     validate_benchmark_freeze,
+    verify_benchmark_evidence,
 )
 from experimentforge.research.comparison import compare_results, result_from_mapping
 from experimentforge.research.profiling import detect_split_overlap, profile_data
@@ -525,6 +526,22 @@ def benchmark_run(
     typer.echo(summary.model_dump_json(indent=2, exclude={"tasks"}))
     if summary.failures:
         raise typer.Exit(code=1)
+
+
+@app.command("benchmark-verify")
+def benchmark_verify(
+    benchmark_root: Path,
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    output: Path | None = None,
+) -> None:
+    """Fail closed unless a persisted benchmark evidence bundle fully reproduces."""
+    verification = verify_benchmark_evidence(
+        benchmark_root,
+        manifest=_read_manifest(manifest_path),
+    )
+    if output is not None:
+        _write_json(output, verification.model_dump(mode="json"))
+    typer.echo(verification.model_dump_json(indent=2))
 
 
 @app.command("evaluate-locked")

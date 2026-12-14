@@ -21,7 +21,12 @@ evidence-backed report export, and FastAPI/Streamlit operator interfaces are als
 The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this
-repository. The public `v1.0.0` release remains governed by the acceptance contract in
+repository. The frozen benchmark-v2 protocol completed all 16 previously unopened locked tasks
+without a failure. Its median normalized validation improvement over the fixed linear/logistic
+baseline is `0.2282` (task-bootstrap 95% interval `[0.0576, 0.7099]`), with improvement on 14 of 16
+tasks. A separate verifier reproduced the aggregate statistics and checked 320 artifact digests
+across 80 completed workspaces. This is benchmark evidence, not a claim about every possible
+tabular dataset. The public `v1.0.0` release remains governed by the acceptance contract in
 [`docs/acceptance-contract.md`](docs/acceptance-contract.md).
 
 ## Development
@@ -46,6 +51,7 @@ experimentforge agent-start 361235 "Improve validated regression performance rep
 experimentforge export-report report.json reports/evidence reports/generated/model-card
 experimentforge compare-runs baseline.json challenger.json comparison.json
 experimentforge benchmark-run development
+experimentforge benchmark-verify reports/evidence/benchmarks/benchmark-v2/locked
 experimentforge evaluate-locked
 experimentforge-api
 python -m streamlit run src/experimentforge/ui.py

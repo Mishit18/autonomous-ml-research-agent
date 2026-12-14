@@ -83,6 +83,14 @@ raises median normalized improvement to `0.0022815529`, with four of eight tasks
 task-level bootstrap 95% interval `[0.0, 0.7756325389]` includes zero. This is positive development
 evidence, not a locked-test or population-significance claim.
 
+`benchmarks/benchmark-v2/locked/` contains the first and only run of the frozen locked partition
+authorized by ADR 0003. All 16 withheld tasks completed in the immutable isolated worker with zero
+failures and zero hosted-provider cost. Median normalized improvement over the fixed no-search
+linear/logistic baseline is `0.2281596456`, its seeded task-bootstrap 95% interval is
+`[0.0575747284, 0.7099400992]`, and 14 of 16 tasks improved. `verification.json` independently
+reproduces those aggregates and verifies 320 artifact hashes across 80 workspaces. ADR 0004 records
+the interpretation and limitations.
+
 `evaluation/repair-ablation-v1.json` compares the full diagnosis-and-bounded-repair graph with a
 paired planner-only arm on the 40 checksum-locked end-to-end cases. Full-agent success is `0.85`
 versus `0.35`, an absolute lift of `0.50` with a seeded bootstrap 95% interval `[0.35, 0.65]`.

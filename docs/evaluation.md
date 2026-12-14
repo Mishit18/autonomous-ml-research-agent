@@ -86,3 +86,26 @@ workspace, and compares every `(repeat, fold)` score within the requested tolera
 `replay.json` records source and replay experiment IDs, all verified source artifact digests, fold
 count, tolerance, maximum absolute delta, and the agreement decision. Tampered source evidence and
 fold-identity changes fail closed.
+
+## Locked multi-task benchmark
+
+The frozen benchmark-v2 locked partition completed all 16 withheld tasks: eight OpenML-CC18
+classification tasks and eight OpenML-CTR23 regression tasks. Every experiment ran sequentially in
+the immutable, network-disabled Docker worker identified in the freeze record. There were zero task
+failures.
+
+The median task-normalized validation improvement over the fixed no-search linear/logistic baseline
+is `0.2281596456`. A seeded 10,000-resample task bootstrap gives a 95% interval of
+`[0.0575747284, 0.7099400992]`; 14 of 16 tasks improved. These statistics establish improvement for
+this pinned locked suite under this protocol. They do not establish universal superiority on
+unseen task populations.
+
+The committed `verification.json` independently checks exact manifest membership, protocol hashes,
+all per-task summaries, aggregate arithmetic, and 320 artifact hashes in 80 workspaces. Reproduce it
+with:
+
+```powershell
+experimentforge benchmark-verify `
+  reports/evidence/benchmarks/benchmark-v2/locked `
+  --manifest-path data/manifests/benchmark-v1.json
+```

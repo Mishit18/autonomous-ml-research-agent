@@ -1,0 +1,53 @@
+{
+  "best_parameters": {
+    "regularization": 56.69849511478853
+  },
+  "best_score": 0.8346673940894187,
+  "best_trial": 1,
+  "completed_trials": 3,
+  "direction": "maximize",
+  "requested_trials": 4,
+  "study_name": "task-9910-linear-e31d016e2c57",
+  "trials": [
+    {
+      "experiment_id": "6376ea59-3951-4033-8d35-7084e554b3b4",
+      "number": 0,
+      "parameters": {
+        "regularization": 0.0745934328572655
+      },
+      "score": 0.7419028591121025,
+      "state": "complete",
+      "workspace": "task-9910/linear-study/trial-0000"
+    },
+    {
+      "experiment_id": "b2109ccb-8f3d-4cc9-8ec4-b5834d0fcb46",
+      "number": 1,
+      "parameters": {
+        "regularization": 56.69849511478853
+      },
+      "score": 0.8346673940894187,
+      "state": "complete",
+      "workspace": "task-9910/linear-study/trial-0001"
+    },
+    {
+      "experiment_id": "db5f8f39-28ac-48af-b6a8-b04a18b90114",
+      "number": 2,
+      "parameters": {
+        "regularization": 4.5705630998014515
+      },
+      "score": 0.7974992456217985,
+      "state": "complete",
+      "workspace": "task-9910/linear-study/trial-0002"
+    },
+    {
+      "experiment_id": "0e275998-128a-44e5-84d9-6129cf8faf2e",
+      "number": 3,
+      "parameters": {
+        "regularization": 0.9846738873614566
+      },
+      "score": 0.774125454779613,
+      "state": "pruned",
+      "workspace": "task-9910/linear-study/trial-0003"
+    }
+  ]
+}

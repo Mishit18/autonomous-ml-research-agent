@@ -17,5 +17,7 @@ experimentforge export-report report-spec.json reports/evidence reports/generate
 
 The committed Airfoil development card under `reports/evidence/reports/airfoil-model-card/` cites
 the pinned profile, isolated baseline, bounded optimization summary, and paired bootstrap result.
-It also distinguishes one-fold smoke evidence from the three-fold comparison and explicitly states
-that the final locked 24-task benchmark is still pending.
+It distinguishes one-fold smoke evidence from the three-fold comparison. The later multi-task
+release evidence is published separately under
+`reports/evidence/benchmarks/benchmark-v2/locked/`; the development card is intentionally retained
+as a point-in-time artifact and is not silently rewritten after its cited evidence was frozen.

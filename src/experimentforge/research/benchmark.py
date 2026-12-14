@@ -215,6 +215,133 @@ class BenchmarkSummary(BaseModel):
     total_elapsed_seconds: float
 
 
+class BenchmarkEvidenceVerification(BaseModel):
+    """Independent verification of a persisted benchmark evidence bundle."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal[1] = 1
+    protocol_id: str
+    partition: Literal["development", "locked"]
+    protocol_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    summary_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    expected_tasks: int
+    verified_tasks: int
+    verified_workspaces: int
+    verified_artifacts: int
+    median_normalized_improvement: float
+    bootstrap_confidence_low: float
+    bootstrap_confidence_high: float
+    improved_task_fraction: float
+    task_summaries_match: Literal[True]
+    aggregate_statistics_match: Literal[True]
+    workspace_hashes_verified: Literal[True]
+    passed: Literal[True]
+
+
+def verify_benchmark_evidence(
+    output_root: Path,
+    *,
+    manifest: DatasetManifest,
+) -> BenchmarkEvidenceVerification:
+    """Verify task membership, persisted summaries, aggregate math, and run digests."""
+
+    root = output_root.resolve()
+    summary_path = root / "summary.json"
+    if not summary_path.is_file():
+        raise ValueError("benchmark summary is missing")
+    summary_payload = summary_path.read_bytes()
+    summary = BenchmarkSummary.model_validate_json(summary_payload)
+    protocol = summary.protocol
+    if summary.protocol_sha256 != protocol.sha256:
+        raise ValueError("summary protocol hash does not match its protocol")
+    expected_ids = {
+        entry.task_id
+        for entry in manifest.entries
+        if entry.benchmark_split == protocol.partition
+    }
+    actual_ids = [task.task_id for task in summary.tasks]
+    if len(actual_ids) != len(set(actual_ids)):
+        raise ValueError("benchmark summary contains duplicate task IDs")
+    if set(actual_ids) != expected_ids:
+        raise ValueError("benchmark task IDs differ from the pinned manifest partition")
+    if summary.requested_tasks != len(expected_ids):
+        raise ValueError("requested task count differs from the pinned manifest partition")
+    if summary.completed_tasks != len(summary.tasks) or summary.failures:
+        raise ValueError("benchmark is incomplete or contains failures")
+
+    engine = ExperimentEngine(root / "workspaces")
+    verified_workspaces: set[str] = set()
+    verified_artifacts = 0
+    for task in summary.tasks:
+        if task.benchmark_split != protocol.partition:
+            raise ValueError(f"task {task.task_id} uses the wrong benchmark partition")
+        if task.protocol_sha256 != protocol.sha256:
+            raise ValueError(f"task {task.task_id} uses a different protocol hash")
+        task_path = root / "tasks" / f"task-{task.task_id}.json"
+        if not task_path.is_file():
+            raise ValueError(f"persisted summary for task {task.task_id} is missing")
+        persisted = TaskBenchmark.model_validate_json(task_path.read_text(encoding="utf-8"))
+        if persisted != task:
+            raise ValueError(f"persisted summary for task {task.task_id} differs from aggregate")
+        workspaces = {
+            task.dummy_workspace,
+            task.baseline_workspace,
+            task.champion_workspace,
+            *(candidate.workspace for candidate in task.candidates),
+        }
+        for workspace in workspaces:
+            if workspace in verified_workspaces:
+                continue
+            run = engine.verify_workspace(workspace)
+            if run.task_id != task.task_id or run.status != "completed":
+                raise ValueError(f"workspace {workspace} does not match its completed task")
+            verified_artifacts += len(run.artifacts)
+            verified_workspaces.add(workspace)
+
+    improvements = np.asarray(
+        [task.normalized_improvement for task in summary.tasks], dtype=float
+    )
+    generator = np.random.default_rng(protocol.seed)
+    indices = generator.integers(
+        0,
+        len(improvements),
+        size=(protocol.task_bootstrap_samples, len(improvements)),
+    )
+    medians = np.median(improvements[indices], axis=1)
+    low, high = np.quantile(medians, [0.025, 0.975])
+    observed_median = float(median(improvements.tolist()))
+    improved_fraction = float(np.mean(improvements > 0))
+    reported = (
+        summary.median_normalized_improvement,
+        summary.bootstrap_confidence_low,
+        summary.bootstrap_confidence_high,
+        summary.improved_task_fraction,
+    )
+    recomputed = (observed_median, float(low), float(high), improved_fraction)
+    if reported != recomputed:
+        raise ValueError("persisted benchmark aggregate statistics do not reproduce exactly")
+
+    return BenchmarkEvidenceVerification(
+        protocol_id=protocol.protocol_id,
+        partition=protocol.partition,
+        protocol_sha256=protocol.sha256,
+        summary_sha256=hashlib.sha256(summary_payload).hexdigest(),
+        expected_tasks=len(expected_ids),
+        verified_tasks=len(summary.tasks),
+        verified_workspaces=len(verified_workspaces),
+        verified_artifacts=verified_artifacts,
+        median_normalized_improvement=observed_median,
+        bootstrap_confidence_low=float(low),
+        bootstrap_confidence_high=float(high),
+        improved_task_fraction=improved_fraction,
+        task_summaries_match=True,
+        aggregate_statistics_match=True,
+        workspace_hashes_verified=True,
+        passed=True,
+    )
+
+
 def _write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")

@@ -1,0 +1,19 @@
+{
+  "aggregate_statistics_match": true,
+  "bootstrap_confidence_high": 0.709940099199144,
+  "bootstrap_confidence_low": 0.057574728438061856,
+  "expected_tasks": 16,
+  "improved_task_fraction": 0.875,
+  "median_normalized_improvement": 0.22815964559605217,
+  "partition": "locked",
+  "passed": true,
+  "protocol_id": "benchmark-v2",
+  "protocol_sha256": "dfed504cfe22de0d4c597b611816625081b1f589027295c0803f614db9aa4a0c",
+  "schema_version": 1,
+  "summary_sha256": "a3aab00e4ae65364a8c72e6a9d9fa46b779947a827e021e611a0bc61613b9334",
+  "task_summaries_match": true,
+  "verified_artifacts": 320,
+  "verified_tasks": 16,
+  "verified_workspaces": 80,
+  "workspace_hashes_verified": true
+}

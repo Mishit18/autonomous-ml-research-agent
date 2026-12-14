@@ -12,6 +12,7 @@ from experimentforge.research.benchmark import (
     BenchmarkProtocol,
     BenchmarkRunner,
     validate_benchmark_freeze,
+    verify_benchmark_evidence,
 )
 
 
@@ -88,6 +89,40 @@ def test_benchmark_is_resumable_normalized_and_evidence_backed(
     assert second.tasks[0] == first.tasks[0]
     assert (tmp_path / "benchmark" / "summary.json").is_file()
     assert (tmp_path / "benchmark" / "tasks" / "task-7.json").is_file()
+    verification = verify_benchmark_evidence(
+        tmp_path / "benchmark", manifest=manifest
+    )
+    assert verification.passed
+    assert verification.verified_tasks == 1
+    assert verification.verified_workspaces == 3
+    assert verification.verified_artifacts == 12
+
+
+def test_benchmark_evidence_verification_rejects_tampered_artifact(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    task = loaded_task()
+    manifest = DatasetManifest(entries=(task.entry,))
+    monkeypatch.setattr("experimentforge.research.benchmark.load_task", lambda *_: task)  # type: ignore[attr-defined]
+    runner = BenchmarkRunner(
+        manifest=manifest,
+        cache_root=tmp_path / "cache",
+        output_root=tmp_path / "benchmark",
+        protocol=BenchmarkProtocol(
+            partition="development",
+            max_splits=1,
+            trials_per_family=1,
+            study_timeout_seconds=30,
+            paired_bootstrap_samples=200,
+            task_bootstrap_samples=1_000,
+            candidate_families=("linear",),
+        ),
+    )
+    runner.run()
+    result = tmp_path / "benchmark" / "workspaces" / "task-7" / "linear" / "result.json"
+    result.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(Exception, match="digest mismatch"):
+        verify_benchmark_evidence(tmp_path / "benchmark", manifest=manifest)
 
 
 def test_benchmark_records_task_failures_without_losing_summary(
