@@ -3,7 +3,8 @@
 ExperimentForge separates its control plane from experiment execution.
 
 1. FastAPI, Streamlit, and the CLI submit campaigns to a checkpointed LangGraph orchestrator.
-2. PostgreSQL stores campaign state, budgets, audit events, and checkpoints.
+2. A durable SQLite LangGraph checkpointer stores campaign state and audited control events; Optuna
+   and the hosted-cost ledger use separate transactional SQLite stores.
 3. The controller validates declarative experiment specifications before dispatch.
 4. Workers receive an immutable dataset reference and a dedicated workspace, have bounded
    resources, and run without network access.
@@ -47,6 +48,11 @@ does not count as isolated execution evidence.
 The control-plane lifecycle is implemented as a typed, SQLite-checkpointed LangGraph state machine.
 Its bounded transitions, recovery behavior, approvals, controls, and audit contract are described
 in [`agent-workflow.md`](agent-workflow.md).
+
+Application-owned control metadata is migrated transactionally under an explicit schema version.
+Startup applies missing ordered migrations idempotently and rejects unknown future versions rather
+than opening a database with incompatible semantics. LangGraph and Optuna retain their own
+library-managed storage schemas.
 
 Reasoning is provider-neutral: Ollama is the loopback-only local default, CI uses a deterministic
 mock, and hosted inference is fail-closed behind enablement, a key, an injected transport, atomic

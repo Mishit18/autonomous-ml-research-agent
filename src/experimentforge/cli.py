@@ -32,6 +32,7 @@ from experimentforge.domain.models import (
     ExperimentSpec,
     TaskType,
 )
+from experimentforge.evaluation.boundary import evaluate_worker_boundary
 from experimentforge.evaluation.suite import (
     evaluate_contract_gates,
     evaluate_repair_ablation,
@@ -624,6 +625,19 @@ def evaluate_contract_gates_command(
     _write_json(output, summary.model_dump(mode="json"))
     typer.echo(summary.model_dump_json(indent=2))
     if not summary.covered_gates_pass:
+        raise typer.Exit(code=1)
+
+
+@app.command("evaluate-worker-boundary")
+def evaluate_worker_boundary_command(
+    worker_image: str,
+    output: Path = Path("artifacts/evaluation/worker-boundary-v1.json"),
+) -> None:
+    """Run a live immutable-image least-authority and resource-boundary check."""
+    result = evaluate_worker_boundary(worker_image)
+    _write_json(output, result.model_dump(mode="json"))
+    typer.echo(result.model_dump_json(indent=2))
+    if not result.passed:
         raise typer.Exit(code=1)
 
 

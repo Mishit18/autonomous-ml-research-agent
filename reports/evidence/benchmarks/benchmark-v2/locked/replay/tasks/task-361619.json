@@ -1,0 +1,38 @@
+{
+  "champion_family": "linear",
+  "replay": {
+    "agreement": true,
+    "fold_count": 3,
+    "max_absolute_delta": 0.0,
+    "metric": "rmse",
+    "replay_experiment_id": "4a018796-37ae-4923-9766-1c587dd7830b",
+    "replay_workspace": "replays/task-361619/champion",
+    "schema_version": 1,
+    "source_experiment_id": "0bf2d708-45da-44be-b13c-55efd0c4fd9e",
+    "source_workspace": "task-361619/linear",
+    "tolerance": 1e-12,
+    "verified_source_artifacts": [
+      {
+        "bytes": 612,
+        "path": "spec.json",
+        "sha256": "8e393d5723a332d28b8628db84590b54a5c77f2da7ff9e547541b97b764b3504"
+      },
+      {
+        "bytes": 536,
+        "path": "provenance.json",
+        "sha256": "935460ed706a5ffe4d690f74a39c02922d03a0a6b1a1f06886f5dd535446daa8"
+      },
+      {
+        "bytes": 628,
+        "path": "result.json",
+        "sha256": "c9897fc425a68ba1c640e17837b976fadf40f569f42ee01999109a41fa1e7770"
+      },
+      {
+        "bytes": 23,
+        "path": "state.json",
+        "sha256": "5bdc4bb3ad85eaa994ae27ea899eaf219ba54b9a9f598282dcc0f2fecc6b7514"
+      }
+    ]
+  },
+  "task_id": 361619
+}

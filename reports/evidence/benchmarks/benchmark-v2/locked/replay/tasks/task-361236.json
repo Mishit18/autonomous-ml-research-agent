@@ -1,0 +1,38 @@
+{
+  "champion_family": "hist_gradient_boosting",
+  "replay": {
+    "agreement": true,
+    "fold_count": 3,
+    "max_absolute_delta": 0.0,
+    "metric": "rmse",
+    "replay_experiment_id": "2601f6de-3abf-4f70-92e6-c3ccd4bec8df",
+    "replay_workspace": "replays/task-361236/champion",
+    "schema_version": 1,
+    "source_experiment_id": "dfb018aa-ecd4-419b-984a-cd2c3ca9a32b",
+    "source_workspace": "task-361236/hist_gradient_boosting-study/trial-0003",
+    "tolerance": 1e-12,
+    "verified_source_artifacts": [
+      {
+        "bytes": 752,
+        "path": "spec.json",
+        "sha256": "66c6b78eece4c2524f35023288f4ffd760bc326cf3e223dbc4f1ec6697b27451"
+      },
+      {
+        "bytes": 536,
+        "path": "provenance.json",
+        "sha256": "725c470d489dc0a6e83ff6feaf34e82bf564c10db7e8c7f2731b35eb75fd3927"
+      },
+      {
+        "bytes": 644,
+        "path": "result.json",
+        "sha256": "442ea45f937c5572d2516321b03e8cdd7b95a3aeb6e2229fde1602805d721ab8"
+      },
+      {
+        "bytes": 23,
+        "path": "state.json",
+        "sha256": "5bdc4bb3ad85eaa994ae27ea899eaf219ba54b9a9f598282dcc0f2fecc6b7514"
+      }
+    ]
+  },
+  "task_id": 361236
+}

@@ -36,3 +36,6 @@ result supports a claim about these pinned OpenML tasks under benchmark-v2. It d
 superiority on all future datasets, and the comparatively wide task-bootstrap interval must remain
 visible. Exact champion replay, OS-boundary probes, complete release documentation, and the final
 clean deployment/CI audit remain separate gates.
+
+The exact-replay gate was subsequently evaluated without changing this decision: all 16 champion
+replays agreed exactly. Its evidence remains separate under the locked benchmark `replay/` tree.

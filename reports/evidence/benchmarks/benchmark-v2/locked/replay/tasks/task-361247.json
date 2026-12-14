@@ -1,0 +1,38 @@
+{
+  "champion_family": "extra_trees",
+  "replay": {
+    "agreement": true,
+    "fold_count": 3,
+    "max_absolute_delta": 0.0,
+    "metric": "rmse",
+    "replay_experiment_id": "8f41e7e7-f88d-433a-a467-faf5171fcedc",
+    "replay_workspace": "replays/task-361247/champion",
+    "schema_version": 1,
+    "source_experiment_id": "00d76f18-48f9-4444-832d-1ef41117d6f6",
+    "source_workspace": "task-361247/extra_trees-study/trial-0003",
+    "tolerance": 1e-12,
+    "verified_source_artifacts": [
+      {
+        "bytes": 725,
+        "path": "spec.json",
+        "sha256": "205fa2e4bd4bb2f2eb173d6e613560c0bcb9a2f5074cc777c67b8aa606552ff0"
+      },
+      {
+        "bytes": 536,
+        "path": "provenance.json",
+        "sha256": "0023a952957a8e41c96682196504d283364b7b48ca59052b851502761f0f7217"
+      },
+      {
+        "bytes": 654,
+        "path": "result.json",
+        "sha256": "42ec04f278b15972d1dfbbc94f627606148defa955fa377ce1223ac3d86ce10c"
+      },
+      {
+        "bytes": 23,
+        "path": "state.json",
+        "sha256": "5bdc4bb3ad85eaa994ae27ea899eaf219ba54b9a9f598282dcc0f2fecc6b7514"
+      }
+    ]
+  },
+  "task_id": 361247
+}

@@ -63,6 +63,18 @@ artifact access, and deployment boundaries.
 
 All required CI tests run without API keys, Ollama, a GPU, or network access.
 
+## Documentation
+
+- [Architecture](docs/architecture.md) and [agent workflow](docs/agent-workflow.md)
+- [Benchmark protocol](docs/benchmark-protocol.md), [evaluation](docs/evaluation.md), and
+  [reproducibility](docs/reproducibility.md)
+- [Data card](docs/data-card.md), [system/model card](docs/system-card.md), and
+  [limitations](docs/limitations.md)
+- [Responsible use](docs/responsible-use.md) and [safe-execution trust boundary](docs/safe-execution.md)
+- [API](docs/api.md), [operator interfaces](docs/interfaces.md), and [offline demo](docs/demo.md)
+- [Evidence-backed reporting](docs/reporting.md) and [architecture decisions](docs/adr/)
+- [Technical report](docs/technical-report.md)
+
 The checksum-pinned `locked-v1` evaluation contains 400 executable synthetic cases: 40 each for
 diagnosis, leakage, planning, policy, repair, recovery, budgets, champion selection, reporting, and
 end-to-end graph behavior. `experimentforge evaluate-locked` writes complete case-level evidence;

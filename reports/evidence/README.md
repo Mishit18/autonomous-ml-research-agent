@@ -91,6 +91,11 @@ linear/logistic baseline is `0.2281596456`, its seeded task-bootstrap 95% interv
 reproduces those aggregates and verifies 320 artifact hashes across 80 workspaces. ADR 0004 records
 the interpretation and limitations.
 
+The locked benchmark's `replay/` evidence hash-verifies and re-executes every selected champion in
+the same immutable, network-disabled worker. All 16 three-fold replays agree exactly: agreement rate
+`1.0` against the `0.95` gate and maximum absolute score delta `0.0` for every task. A second resume
+invocation verified all persisted source/replay workspaces and launched no duplicate experiments.
+
 `evaluation/repair-ablation-v1.json` compares the full diagnosis-and-bounded-repair graph with a
 paired planner-only arm on the 40 checksum-locked end-to-end cases. Full-agent success is `0.85`
 versus `0.35`, an absolute lift of `0.50` with a seeded bootstrap 95% interval `[0.35, 0.65]`.
@@ -100,4 +105,10 @@ Repair succeeds on all 20 repairable injected faults and introduces zero non-rep
 Every covered rate is `1.0`, with zero unauthorized tool actions and zero budget overruns. Its
 `excluded_release_gates` field prevents this contract result from being presented as proof of real
 experiment replay, OS isolation, or locked OpenML performance.
+
+`evaluation/worker-boundary-v1.json` is the final live least-authority check against the exact
+immutable locked worker image. It records non-root identity, network and root-write denial, zero
+capabilities, no-new-privileges, read-only root, IPC/port isolation, exact resource ceilings, fixed
+worker entrypoint, request/traversal rejection, and unknown-tool rejection. Unauthorized filesystem,
+process, network, and tool success counts are all zero.
 

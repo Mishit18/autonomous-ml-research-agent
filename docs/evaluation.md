@@ -109,3 +109,9 @@ experimentforge benchmark-verify `
   reports/evidence/benchmarks/benchmark-v2/locked `
   --manifest-path data/manifests/benchmark-v1.json
 ```
+
+Every selected locked champion was then hash-verified and replayed through the same immutable
+network-disabled worker on the same three official folds. All 16 replays agree, for replay agreement
+`1.0` against the required `0.95`; every maximum absolute fold-score delta is `0.0`. The resumable
+suite is reproduced with `experimentforge benchmark-replay-champions` and its case-level evidence is
+under `reports/evidence/benchmarks/benchmark-v2/locked/replay/`.

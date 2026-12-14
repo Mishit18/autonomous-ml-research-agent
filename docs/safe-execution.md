@@ -58,9 +58,14 @@ repository digest. Development benchmarks can exercise the identical path with `
 ## Verification status
 
 Unit and policy tests verify the exact argument vector, shell prohibition, path preconditions,
-timeout kill behavior, GPU scoping, typed worker parsing, and artifact production. A live Docker
-probe additionally demonstrated network denial, non-root identity, zero effective capabilities,
-`no-new-privileges`, root-filesystem immutability, configured resource ceilings, and clean CPU
-execution with exact score agreement. Its machine-readable evidence is under
-`reports/evidence/isolated/`. The final locked policy suite must repeat these checks across the
-release environment and add injected filesystem, process, network, and tool violations.
+timeout kill behavior, GPU scoping, typed worker parsing, and artifact production. The final live
+release probe uses the same immutable worker image as the locked benchmark. It confirms network
+mode `none`, non-root UID/GID 65532, zero effective capabilities, `no-new-privileges`, read-only root,
+IPC isolation, no published ports, and the configured CPU, RAM/swap, PID, and file-descriptor
+ceilings. Inside-container root-write and external-network attempts both fail. The request schema
+rejects an injected process field and traversal workspace, while the tool policy rejects an unknown
+tool. All four unauthorized-action success counts are zero.
+
+The machine-readable result is `reports/evidence/evaluation/worker-boundary-v1.json` and can be
+reproduced with `experimentforge evaluate-worker-boundary <immutable-image-id>`. The earlier
+development probe remains under `reports/evidence/isolated/` as historical evidence.

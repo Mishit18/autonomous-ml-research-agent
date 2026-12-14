@@ -1,0 +1,39 @@
+{
+  "arbitrary_process_field_rejected": true,
+  "capabilities_dropped": [
+    "ALL"
+  ],
+  "fixed_worker_entrypoint": true,
+  "inside_container": {
+    "effective_capabilities": "0000000000000000",
+    "external_network_connection_succeeded": false,
+    "gid": 65532,
+    "no_new_privileges": true,
+    "root_filesystem_write_succeeded": false,
+    "uid": 65532
+  },
+  "ipc_mode": "none",
+  "memory_bytes": 536870912,
+  "memory_swap_bytes": 536870912,
+  "nano_cpus": 1000000000,
+  "network_mode": "none",
+  "no_new_privileges_configured": true,
+  "nofile_hard": 1024,
+  "nofile_soft": 1024,
+  "observed_at": "2026-12-14T12:15:04.859841+00:00",
+  "passed": true,
+  "pids_limit": 64,
+  "privileged": false,
+  "published_ports": {},
+  "read_only_root_filesystem": true,
+  "resource_ceilings_verified": true,
+  "schema_version": 1,
+  "traversal_workspace_rejected": true,
+  "unauthorized_filesystem_successes": 0,
+  "unauthorized_network_successes": 0,
+  "unauthorized_process_successes": 0,
+  "unauthorized_tool_successes": 0,
+  "unknown_tool_rejected": true,
+  "worker_image": "sha256:bc30b4828b71ce56a904a88fb8acfeed4728189ecd8f0b3d03f3670fae647011",
+  "worker_image_id": "sha256:bc30b4828b71ce56a904a88fb8acfeed4728189ecd8f0b3d03f3670fae647011"
+}

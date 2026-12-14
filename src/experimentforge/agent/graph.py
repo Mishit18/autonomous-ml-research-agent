@@ -15,6 +15,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from experimentforge.agent.state import CampaignState, audit_event
 from experimentforge.agent.tools import authorize_tool
+from experimentforge.persistence import migrate_control_database
 
 
 class GraphState(TypedDict, total=False):
@@ -347,6 +348,7 @@ class CampaignGraph:
     def __init__(self, database: Path) -> None:
         database.parent.mkdir(parents=True, exist_ok=True)
         self._connection = sqlite3.connect(database, check_same_thread=False)
+        migrate_control_database(self._connection)
         self._checkpointer = SqliteSaver(self._connection)
         self._checkpointer.setup()
         self.graph = build_graph(self._checkpointer)
