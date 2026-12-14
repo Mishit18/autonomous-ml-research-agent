@@ -82,7 +82,7 @@ def create_app(
     settings: ApiSettings | None = None, *, runtime: ResearchRuntime | None = None
 ) -> FastAPI:
     configured = settings or ApiSettings()
-    app = FastAPI(title="ExperimentForge API", version="0.1.0")
+    app = FastAPI(title="ExperimentForge API", version="1.0.0")
     registry = CollectorRegistry()
     requests = Counter(
         "experimentforge_http_requests_total",

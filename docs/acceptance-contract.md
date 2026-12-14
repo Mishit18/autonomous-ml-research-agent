@@ -22,6 +22,11 @@ evidence. Targets cannot be silently lowered.
 Any proposed target change requires benchmark evidence, a committed architecture decision record,
 and explicit owner approval.
 
+Run `experimentforge audit-release` to cross-check the 14 machine-verifiable repository gates and
+their exact evidence paths. The generated `reports/evidence/release-audit-v1.json` intentionally
+lists CI status, the public tag/release, and attached release artifacts as external gates that must
+be verified against GitHub after the release commit is pushed.
+
 The checksum-pinned contract corpus and its execution protocol are documented in
 [`evaluation.md`](evaluation.md). Its existence satisfies the case-count requirement only; the
 individual numeric quality gates require separate scored benchmark evidence.

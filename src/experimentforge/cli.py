@@ -36,6 +36,7 @@ from experimentforge.domain.models import (
 )
 from experimentforge.evaluation.boundary import evaluate_worker_boundary
 from experimentforge.evaluation.operations import build_operational_metrics_report
+from experimentforge.evaluation.release import audit_release_repository
 from experimentforge.evaluation.suite import (
     evaluate_contract_gates,
     evaluate_repair_ablation,
@@ -753,6 +754,20 @@ def verify_tracking(
     report = evaluate_operational_tracking(
         workspace_root, tracking_uri, experiment_name=experiment_name
     )
+    _write_json(output, report.model_dump(mode="json"))
+    typer.echo(report.model_dump_json(indent=2))
+    if not report.passed:
+        raise typer.Exit(code=1)
+
+
+@app.command("audit-release")
+def audit_release(
+    repository: Path = Path("."),
+    expected_version: str = "1.0.0",
+    output: Path = Path("reports/evidence/release-audit-v1.json"),
+) -> None:
+    """Verify committed local evidence for every machine-checkable v1 release gate."""
+    report = audit_release_repository(repository, expected_version=expected_version)
     _write_json(output, report.model_dump(mode="json"))
     typer.echo(report.model_dump_json(indent=2))
     if not report.passed:

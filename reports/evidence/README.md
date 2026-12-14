@@ -132,3 +132,8 @@ and the champion replay) are finished, have unique tracking IDs, and match their
 workspace experiment IDs, model families, means, and standard deviations. The detailed per-run
 export makes the evidence inspectable without committing the transient SQLite control database.
 
+`release-audit-v1.json` is the final repository-level evidence index. It passes all 14 locally
+machine-checkable gates and records the exact manifest, evaluation, benchmark, replay, boundary,
+operations, tracking, model, interface, documentation, scope, and version evidence used. GitHub CI,
+the public `v1.0.0` tag/release, and attached release artifacts remain explicit external gates.
+

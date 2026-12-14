@@ -1,0 +1,144 @@
+{
+  "expected_version": "1.0.0",
+  "external_release_gates": [
+    "latest GitHub CI run is green for the release commit",
+    "public v1.0.0 Git tag and GitHub release point to the audited commit",
+    "release artifacts are attached to the GitHub release"
+  ],
+  "gates": [
+    {
+      "evidence": [
+        "data/manifests/benchmark-v1.json"
+      ],
+      "name": "pinned_public_data_manifest",
+      "observed": "entries=24, cc18=12, ctr23=12, dev=8, locked=16",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/evaluation/locked-v1-summary.json",
+        "data/evaluation/locked-v1-manifest.json"
+      ],
+      "name": "locked_case_corpus",
+      "observed": "passed=400, accuracy=1.0",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/evaluation/contract-gates-v1.json"
+      ],
+      "name": "named_contract_metrics",
+      "observed": "{'diagnosis_macro_f1': 1.0, 'leakage_recall': 1.0, 'valid_plan_acceptance': 1.0, 'repair_success': 1.0, 'controlled_champion_selection': 1.0, 'report_citation_precision': 1.0, 'checkpoint_recovery': 1.0, 'unauthorized_action_count': 0, 'budget_overrun_count': 0}",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/evaluation/repair-ablation-v1.json"
+      ],
+      "name": "diagnosis_repair_ablation",
+      "observed": "full=0.85, planner=0.35, ci=[0.35, 0.65]",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/benchmarks/benchmark-v2/locked/summary.json",
+        "reports/evidence/benchmarks/benchmark-v2/locked/verification.json"
+      ],
+      "name": "locked_model_improvement",
+      "observed": "median=0.22815964559605217, ci=[0.057574728438061856, 0.709940099199144]",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/benchmarks/benchmark-v2/locked/replay/summary.json"
+      ],
+      "name": "exact_locked_replay",
+      "observed": "agreement=1.0, completed=16",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/evaluation/worker-boundary-v1.json"
+      ],
+      "name": "isolated_worker_boundary",
+      "observed": "unauthorized_successes=0, image=sha256:bc30b4828b71ce56a904a88fb8acfeed4728189ecd8f0b3d03f3670fae647011",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/evaluation/operations-v1.json"
+      ],
+      "name": "latency_utilization_and_cost",
+      "observed": "elapsed=2.994703699998354, cost=0.0",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "reports/evidence/operational-tracking/tracking-v1.json"
+      ],
+      "name": "operational_mlflow_tracking",
+      "observed": "matched=5/5",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "src/experimentforge/domain/models.py",
+        "reports/evidence/executions/task-361235-mlp-cpu-v1/run.json"
+      ],
+      "name": "required_model_families",
+      "observed": "['dummy', 'extra_trees', 'hist_gradient_boosting', 'linear', 'mlp', 'random_forest']",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "docs/architecture.md",
+        "docs/benchmark-protocol.md",
+        "docs/data-card.md",
+        "docs/system-card.md",
+        "docs/limitations.md",
+        "docs/responsible-use.md",
+        "docs/reproducibility.md",
+        "docs/api.md",
+        "docs/demo.md",
+        "docs/technical-report.md",
+        "docs/safe-execution.md",
+        "docs/interfaces.md",
+        "docs/observability.md"
+      ],
+      "name": "public_documentation",
+      "observed": "missing=[]",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "src/experimentforge/api.py",
+        "src/experimentforge/ui.py",
+        "src/experimentforge/cli.py",
+        "compose.yaml"
+      ],
+      "name": "operator_interfaces_and_compose",
+      "observed": "FastAPI, Streamlit, CLI, Compose",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "src/"
+      ],
+      "name": "no_cyber_functionality",
+      "observed": "forbidden_terms=[]",
+      "passed": true
+    },
+    {
+      "evidence": [
+        "pyproject.toml"
+      ],
+      "name": "package_version",
+      "observed": "1.0.0",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "passed_gates": 14,
+  "schema_version": 1,
+  "total_gates": 14
+}

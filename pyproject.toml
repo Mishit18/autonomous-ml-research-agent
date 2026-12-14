@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "experimentforge"
-version = "0.1.0"
+version = "1.0.0"
 description = "A constrained autonomous ML research agent for reproducible tabular experiments."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
