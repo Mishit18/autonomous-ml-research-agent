@@ -424,3 +424,21 @@ def test_evaluate_repair_ablation_command_writes_paired_evidence(tmp_path: Path)
     assert persisted["beats_planner_only"] is True
     assert persisted["absolute_success_lift"] == 0.5
     assert len(persisted["cases"]) == 40
+
+
+def test_evaluate_contract_gates_command_preserves_scope(tmp_path: Path) -> None:
+    output = tmp_path / "contract-gates.json"
+    result = CliRunner().invoke(
+        app,
+        [
+            "evaluate-contract-gates",
+            "--manifest",
+            "data/evaluation/manifest-v1.json",
+            "--output",
+            str(output),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    persisted = json.loads(output.read_text(encoding="utf-8"))
+    assert persisted["covered_gates_pass"] is True
+    assert len(persisted["excluded_release_gates"]) == 3

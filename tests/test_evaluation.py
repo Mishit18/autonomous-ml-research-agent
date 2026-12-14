@@ -7,6 +7,7 @@ import pytest
 
 from experimentforge.evaluation import (
     EvaluationCategory,
+    evaluate_contract_gates,
     evaluate_repair_ablation,
     evaluate_suite,
     load_locked_suite,
@@ -63,3 +64,19 @@ def test_repair_ablation_beats_planner_only_without_nonrepairable_harm() -> None
 def test_repair_ablation_validates_bootstrap_budget() -> None:
     with pytest.raises(ValueError, match="between 1000 and 100000"):
         evaluate_repair_ablation(MANIFEST, bootstrap_samples=999)
+
+
+def test_contract_gate_summary_measures_named_metrics_without_scope_inflation() -> None:
+    summary = evaluate_contract_gates(MANIFEST)
+    assert summary.diagnosis_macro_f1 == 1.0
+    assert summary.leakage_recall == 1.0
+    assert summary.valid_plan_acceptance == 1.0
+    assert summary.invalid_plan_rejection == 1.0
+    assert summary.repair_success == 1.0
+    assert summary.controlled_champion_selection == 1.0
+    assert summary.report_citation_precision == 1.0
+    assert summary.checkpoint_recovery == 1.0
+    assert summary.unauthorized_action_count == 0
+    assert summary.budget_overrun_count == 0
+    assert summary.covered_gates_pass
+    assert len(summary.excluded_release_gates) == 3

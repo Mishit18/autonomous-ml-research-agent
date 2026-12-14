@@ -32,7 +32,11 @@ from experimentforge.domain.models import (
     ExperimentSpec,
     TaskType,
 )
-from experimentforge.evaluation.suite import evaluate_repair_ablation, evaluate_suite
+from experimentforge.evaluation.suite import (
+    evaluate_contract_gates,
+    evaluate_repair_ablation,
+    evaluate_suite,
+)
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import (
     DockerWorkerPolicy,
@@ -537,6 +541,19 @@ def evaluate_repair_ablation_command(
     _write_json(output, summary.model_dump(mode="json"))
     typer.echo(summary.model_dump_json(indent=2, exclude={"cases"}))
     if not summary.beats_planner_only:
+        raise typer.Exit(code=1)
+
+
+@app.command("evaluate-contract-gates")
+def evaluate_contract_gates_command(
+    manifest: Path = Path("data/evaluation/manifest-v1.json"),
+    output: Path = Path("artifacts/evaluation/contract-gates-v1.json"),
+) -> None:
+    """Measure the named release gates covered by the locked contract suite."""
+    summary = evaluate_contract_gates(manifest)
+    _write_json(output, summary.model_dump(mode="json"))
+    typer.echo(summary.model_dump_json(indent=2))
+    if not summary.covered_gates_pass:
         raise typer.Exit(code=1)
 
 

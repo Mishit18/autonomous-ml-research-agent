@@ -49,6 +49,17 @@ all 20 repairable injected-fault cases and causes zero regressions across the 10
 cases. The case-level public artifact is
 `reports/evidence/evaluation/repair-ablation-v1.json`.
 
+## Named contract gates
+
+`experimentforge evaluate-contract-gates` converts case outcomes into the release metrics they
+actually measure. On locked-v1, diagnosis macro-F1, leakage recall, valid-plan acceptance,
+invalid-plan rejection, repair success, controlled champion selection, citation precision, and
+checkpoint recovery are each `1.0`; unauthorized actions and budget overruns are both zero.
+
+The machine-readable summary at `reports/evidence/evaluation/contract-gates-v1.json` explicitly
+excludes real-task replay agreement, OS-boundary action/resource probes, and locked multi-task model
+performance. Those gates require their own evidence and are not inferred from synthetic cases.
+
 ## Locking and change control
 
 The generator is public for auditability, but the manifest digest is authoritative. Any semantic or

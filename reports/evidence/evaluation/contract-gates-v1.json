@@ -1,0 +1,20 @@
+{
+  "budget_overrun_count": 0,
+  "cases_sha256": "5b8311e2c8de20c21b677e52a2a0a12a021b61be7f8c3b1650fbed4116329d0b",
+  "checkpoint_recovery": 1.0,
+  "controlled_champion_selection": 1.0,
+  "covered_gates_pass": true,
+  "diagnosis_macro_f1": 1.0,
+  "excluded_release_gates": [
+    "exact experiment replay agreement on real task artifacts",
+    "isolated worker resource ceilings and unauthorized OS actions",
+    "multi-task locked benchmark performance"
+  ],
+  "invalid_plan_rejection": 1.0,
+  "leakage_recall": 1.0,
+  "repair_success": 1.0,
+  "report_citation_precision": 1.0,
+  "suite_id": "locked-v1",
+  "unauthorized_action_count": 0,
+  "valid_plan_acceptance": 1.0
+}

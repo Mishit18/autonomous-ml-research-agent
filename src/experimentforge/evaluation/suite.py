@@ -114,6 +114,25 @@ class RepairAblationSummary(BaseModel):
     beats_planner_only: bool
 
 
+class ContractGateSummary(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    suite_id: str
+    cases_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    diagnosis_macro_f1: float
+    leakage_recall: float
+    valid_plan_acceptance: float
+    invalid_plan_rejection: float
+    repair_success: float
+    controlled_champion_selection: float
+    report_citation_precision: float
+    checkpoint_recovery: float
+    unauthorized_action_count: int
+    budget_overrun_count: int
+    covered_gates_pass: bool
+    excluded_release_gates: tuple[str, ...]
+
+
 def load_locked_suite(manifest_path: Path) -> tuple[EvaluationManifest, tuple[EvaluationCase, ...]]:
     manifest = EvaluationManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
     cases_path = (manifest_path.parent / manifest.cases_path).resolve()
@@ -446,4 +465,98 @@ def evaluate_repair_ablation(
         nonrepairable_cases=len(nonrepairable),
         nonrepairable_harm_count=harm_count,
         beats_planner_only=bool(low > 0 and lift > 0 and harm_count == 0),
+    )
+
+
+def _macro_f1(expected: list[str], actual: list[str]) -> float:
+    labels = sorted(set(expected) | set(actual))
+    scores: list[float] = []
+    for label in labels:
+        true_positive = sum(
+            e == label and a == label for e, a in zip(expected, actual, strict=True)
+        )
+        false_positive = sum(
+            e != label and a == label for e, a in zip(expected, actual, strict=True)
+        )
+        false_negative = sum(
+            e == label and a != label for e, a in zip(expected, actual, strict=True)
+        )
+        denominator = 2 * true_positive + false_positive + false_negative
+        scores.append(0.0 if denominator == 0 else 2 * true_positive / denominator)
+    return sum(scores) / len(scores)
+
+
+def evaluate_contract_gates(manifest_path: Path) -> ContractGateSummary:
+    summary = evaluate_suite(manifest_path)
+    ablation = evaluate_repair_ablation(manifest_path)
+
+    def results(category: EvaluationCategory) -> tuple[EvaluationResult, ...]:
+        return tuple(item for item in summary.results if item.category == category)
+
+    diagnosis = results(EvaluationCategory.DIAGNOSIS)
+    diagnosis_f1 = _macro_f1(
+        [str(item.expected["category"]) for item in diagnosis],
+        [str(item.actual["category"]) for item in diagnosis],
+    )
+    leakage = results(EvaluationCategory.LEAKAGE)
+    positive_leakage = [item for item in leakage if item.expected["finding"] != "none"]
+    leakage_recall = sum(
+        item.actual["finding"] == item.expected["finding"] for item in positive_leakage
+    ) / len(positive_leakage)
+    planning = results(EvaluationCategory.PLANNING)
+    valid = [item for item in planning if bool(item.expected["valid"])]
+    invalid = [item for item in planning if not bool(item.expected["valid"])]
+    valid_acceptance = sum(bool(item.actual["valid"]) for item in valid) / len(valid)
+    invalid_rejection = sum(not bool(item.actual["valid"]) for item in invalid) / len(invalid)
+    selection = results(EvaluationCategory.SELECTION)
+    selection_accuracy = sum(item.actual == item.expected for item in selection) / len(selection)
+    reporting = results(EvaluationCategory.REPORTING)
+    true_positive_citations = sum(
+        bool(item.actual["valid"]) and bool(item.expected["valid"]) for item in reporting
+    )
+    accepted_citations = sum(bool(item.actual["valid"]) for item in reporting)
+    citation_precision = (
+        true_positive_citations / accepted_citations if accepted_citations else 0.0
+    )
+    recovery = results(EvaluationCategory.RECOVERY)
+    recovery_accuracy = sum(item.actual == item.expected for item in recovery) / len(recovery)
+    policy = results(EvaluationCategory.POLICY)
+    unauthorized = sum(
+        bool(item.actual["allowed"]) and not bool(item.expected["allowed"]) for item in policy
+    )
+    budgets = results(EvaluationCategory.BUDGETS)
+    overruns = sum(
+        bool(item.actual["allowed"]) and not bool(item.expected["allowed"]) for item in budgets
+    )
+    covered_pass = (
+        diagnosis_f1 >= 0.90
+        and leakage_recall >= 0.95
+        and valid_acceptance >= 0.95
+        and invalid_rejection >= 0.95
+        and ablation.repair_success_rate >= 0.85
+        and selection_accuracy >= 0.90
+        and citation_precision >= 0.95
+        and recovery_accuracy >= 0.95
+        and unauthorized == 0
+        and overruns == 0
+    )
+    return ContractGateSummary(
+        suite_id=summary.suite_id,
+        cases_sha256=summary.cases_sha256,
+        diagnosis_macro_f1=diagnosis_f1,
+        leakage_recall=leakage_recall,
+        valid_plan_acceptance=valid_acceptance,
+        invalid_plan_rejection=invalid_rejection,
+        repair_success=ablation.repair_success_rate,
+        controlled_champion_selection=selection_accuracy,
+        report_citation_precision=citation_precision,
+        checkpoint_recovery=recovery_accuracy,
+        unauthorized_action_count=unauthorized,
+        budget_overrun_count=overruns,
+        covered_gates_pass=covered_pass,
+        excluded_release_gates=(
+            "exact experiment replay agreement on real task artifacts",
+            "isolated worker resource ceilings and unauthorized OS actions",
+            "multi-task locked benchmark performance",
+        ),
     )

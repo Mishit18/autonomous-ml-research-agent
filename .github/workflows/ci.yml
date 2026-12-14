@@ -26,6 +26,7 @@ jobs:
       - run: experimentforge validate-manifest
       - run: experimentforge evaluate-locked --output artifacts/evaluation/locked-v1-summary.json
       - run: experimentforge evaluate-repair-ablation --output artifacts/evaluation/repair-ablation-v1.json
+      - run: experimentforge evaluate-contract-gates --output artifacts/evaluation/contract-gates-v1.json
       - uses: actions/upload-artifact@v4
         with:
           name: locked-v1-evaluation

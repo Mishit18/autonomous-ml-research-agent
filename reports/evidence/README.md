@@ -88,3 +88,8 @@ paired planner-only arm on the 40 checksum-locked end-to-end cases. Full-agent s
 versus `0.35`, an absolute lift of `0.50` with a seeded bootstrap 95% interval `[0.35, 0.65]`.
 Repair succeeds on all 20 repairable injected faults and introduces zero non-repairable regressions.
 
+`evaluation/contract-gates-v1.json` reports the exact named metrics supported by the 400 cases.
+Every covered rate is `1.0`, with zero unauthorized tool actions and zero budget overruns. Its
+`excluded_release_gates` field prevents this contract result from being presented as proof of real
+experiment replay, OS isolation, or locked OpenML performance.
+
