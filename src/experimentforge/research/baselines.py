@@ -12,6 +12,14 @@ import pandas as pd
 from sklearn.base import BaseEstimator
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.ensemble import (
+    ExtraTreesClassifier,
+    ExtraTreesRegressor,
+    HistGradientBoostingClassifier,
+    HistGradientBoostingRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import log_loss, mean_squared_error, roc_auc_score
@@ -21,7 +29,15 @@ from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.domain.models import TaskType
 
-ModelFamily = Literal["dummy", "linear"]
+ModelFamily = Literal["dummy", "linear", "random_forest", "extra_trees", "hist_gradient_boosting"]
+ParameterValue = int | float | str | bool | None
+
+
+def _parameter(
+    parameters: dict[str, ParameterValue], key: str, default: int | float
+) -> int | float | str | bool:
+    value = parameters.get(key, default)
+    return default if value is None else value
 
 
 @dataclass(frozen=True)
@@ -46,12 +62,13 @@ class BaselineResult:
     std_score: float
 
 
-def _preprocessor(features: pd.DataFrame, scale_numeric: bool) -> ColumnTransformer:
+def _preprocessor(features: pd.DataFrame, family: ModelFamily) -> ColumnTransformer:
     numeric = list(features.select_dtypes(include="number").columns)
     categorical = [column for column in features.columns if column not in numeric]
     numeric_steps: list[tuple[str, BaseEstimator]] = [("imputer", SimpleImputer(strategy="median"))]
-    if scale_numeric:
+    if family == "linear":
         numeric_steps.append(("scaler", StandardScaler()))
+    dense_histogram = family == "hist_gradient_boosting"
     return ColumnTransformer(
         transformers=[
             ("numeric", Pipeline(numeric_steps), numeric),
@@ -60,22 +77,77 @@ def _preprocessor(features: pd.DataFrame, scale_numeric: bool) -> ColumnTransfor
                 Pipeline(
                     [
                         ("imputer", SimpleImputer(strategy="most_frequent")),
-                        ("encoder", OneHotEncoder(handle_unknown="ignore")),
+                        (
+                            "encoder",
+                            OneHotEncoder(
+                                handle_unknown="ignore",
+                                sparse_output=not dense_histogram,
+                            ),
+                        ),
                     ]
                 ),
                 categorical,
             ),
         ],
-        sparse_threshold=0.3,
+        sparse_threshold=0.0 if dense_histogram else 0.3,
     )
 
 
-def _model(task_type: TaskType, family: ModelFamily, seed: int) -> BaseEstimator:
+def _model(
+    task_type: TaskType,
+    family: ModelFamily,
+    seed: int,
+    parameters: dict[str, ParameterValue],
+) -> BaseEstimator:
+    regression = task_type == TaskType.REGRESSION
     if task_type == TaskType.REGRESSION:
-        return DummyRegressor(strategy="mean") if family == "dummy" else Ridge(alpha=1.0)
-    if family == "dummy":
+        if family == "dummy":
+            return DummyRegressor(strategy="mean")
+        if family == "linear":
+            return Ridge(alpha=float(_parameter(parameters, "regularization", 1.0)))
+    elif family == "dummy":
         return DummyClassifier(strategy="prior", random_state=seed)
-    return LogisticRegression(max_iter=2_000, random_state=seed, solver="lbfgs")
+    elif family == "linear":
+        return LogisticRegression(
+            C=1 / float(_parameter(parameters, "regularization", 1.0)),
+            max_iter=int(_parameter(parameters, "max_iter", 2_000)),
+            random_state=seed,
+            solver="lbfgs",
+        )
+    if family in {"random_forest", "extra_trees"}:
+        forest_arguments = {
+            "n_estimators": int(_parameter(parameters, "n_estimators", 200)),
+            "max_depth": parameters.get("max_depth"),
+            "min_samples_leaf": int(_parameter(parameters, "min_samples_leaf", 1)),
+            "max_features": float(_parameter(parameters, "max_features", 1.0)),
+            "n_jobs": 1,
+            "random_state": seed,
+        }
+        if family == "random_forest":
+            return (
+                RandomForestRegressor(**forest_arguments)
+                if regression
+                else RandomForestClassifier(**forest_arguments)
+            )
+        return (
+            ExtraTreesRegressor(**forest_arguments)
+            if regression
+            else ExtraTreesClassifier(**forest_arguments)
+        )
+    if family == "hist_gradient_boosting":
+        histogram_arguments = {
+            "learning_rate": float(_parameter(parameters, "learning_rate", 0.1)),
+            "max_iter": int(_parameter(parameters, "max_iter", 200)),
+            "max_leaf_nodes": int(_parameter(parameters, "max_leaf_nodes", 31)),
+            "l2_regularization": float(_parameter(parameters, "l2_regularization", 0.0)),
+            "random_state": seed,
+        }
+        return (
+            HistGradientBoostingRegressor(**histogram_arguments)
+            if regression
+            else HistGradientBoostingClassifier(**histogram_arguments)
+        )
+    raise ValueError(f"unsupported model family: {family}")
 
 
 def _classification_score(
@@ -96,13 +168,14 @@ def _evaluate_fold(
     split: OfficialSplit,
     family: ModelFamily,
     seed: int,
+    parameters: dict[str, ParameterValue],
 ) -> tuple[str, bool, FoldResult]:
     train_indices = list(split.train_indices)
     test_indices = list(split.test_indices)
     pipeline = Pipeline(
         [
-            ("preprocessor", _preprocessor(task.features, scale_numeric=family == "linear")),
-            ("model", _model(task.entry.task_type, family, seed)),
+            ("preprocessor", _preprocessor(task.features, family)),
+            ("model", _model(task.entry.task_type, family, seed, parameters)),
         ]
     )
     started = time.perf_counter()
@@ -143,6 +216,7 @@ def run_baseline(
     *,
     seed: int = 42,
     max_splits: int | None = None,
+    parameters: dict[str, ParameterValue] | None = None,
 ) -> BaselineResult:
     if max_splits is not None and max_splits < 1:
         raise ValueError("max_splits must be positive")
@@ -152,8 +226,9 @@ def run_baseline(
     else:
         target = LabelEncoder().fit_transform(task.target.astype(str))
     chosen_splits = task.splits[:max_splits] if max_splits is not None else task.splits
+    normalized_parameters = parameters or {}
     evaluated = [
-        _evaluate_fold(task, target, split, family, seed + index)
+        _evaluate_fold(task, target, split, family, seed + index, normalized_parameters)
         for index, split in enumerate(chosen_splits)
     ]
     metrics = {item[0] for item in evaluated}

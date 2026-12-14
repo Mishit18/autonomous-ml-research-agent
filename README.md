@@ -12,8 +12,8 @@ runtime target. Hosted providers are optional, disabled by default, and capped a
 
 ## Current status
 
-The foundation, locked dataset layer, profiling/leakage checks, and deterministic baseline engine
-are implemented. The committed benchmark manifest pins 24
+The foundation, locked dataset layer, profiling/leakage checks, deterministic baselines, and typed
+experiment compiler are implemented. The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this
 repository. The public `v1.0.0` release remains governed by the acceptance contract in

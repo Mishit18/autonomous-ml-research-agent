@@ -23,6 +23,23 @@ policy exceptions, constructs shell commands, or writes outside the approved wor
   training partition, never globally before splitting.
 - Dummy and linear baselines establish reproducible reference scores before agent-driven search.
 
+## Typed experiment compiler
+
+An `ExperimentSpec` is validated before fitting. Model families have separate bounded parameter
+schemas; unknown keys and out-of-range values fail closed. The compiler currently supports dummy,
+linear, Random Forest, Extra Trees, and histogram gradient boosting pipelines.
+
+Each run receives a new workspace under the configured root and atomically writes:
+
+- the normalized specification;
+- Python, platform, package, dataset, split, and schema provenance;
+- running, completed, or failed state;
+- fold-level and aggregate results;
+- SHA-256 records for generated artifacts.
+
+Existing nonempty workspaces cannot be reused. A failure preserves its exception class and message
+for the future diagnosis-and-repair workflow.
+
 ## Trust boundaries
 
 - Dataset acquisition is the only routine component allowed to access OpenML.

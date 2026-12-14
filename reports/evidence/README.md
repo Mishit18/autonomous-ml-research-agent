@@ -23,3 +23,14 @@ linear pipeline scores 4.8697. Lower RMSE is better.
 
 Timing fields are observational and may vary by machine. Scores are the reproducibility targets.
 
+## Typed experiment-engine evidence
+
+The `executions/` directory contains canonical specifications, environment provenance, state,
+results, artifact digests, and run records produced by the allowlisted compiler.
+
+- Random Forest on task 125920 scores 0.5452 ROC-AUC. It is reproducible but worse than the 0.6223
+  linear pipeline; this negative outcome is intentionally retained.
+- Histogram gradient boosting on task 361235 scores 1.9774 RMSE, improving over the 4.8697 linear
+  result on the same official fold.
+- Independent replays of both configurations produced a score delta of exactly 0.0.
+

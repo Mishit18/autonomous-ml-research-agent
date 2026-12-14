@@ -61,6 +61,63 @@ class DatasetRef(BaseModel):
         return self
 
 
+class DummyParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class LinearParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    regularization: Annotated[float, Field(gt=0, le=1_000)] = 1.0
+    max_iter: Annotated[int, Field(ge=100, le=10_000)] = 2_000
+
+
+class ForestParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    n_estimators: Annotated[int, Field(ge=10, le=1_000)] = 200
+    max_depth: Annotated[int | None, Field(ge=1, le=100)] = None
+    min_samples_leaf: Annotated[int, Field(ge=1, le=100)] = 1
+    max_features: Annotated[float, Field(gt=0, le=1)] = 1.0
+
+
+class HistogramBoostingParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    learning_rate: Annotated[float, Field(gt=0, le=1)] = 0.1
+    max_iter: Annotated[int, Field(ge=10, le=1_000)] = 200
+    max_leaf_nodes: Annotated[int, Field(ge=2, le=255)] = 31
+    l2_regularization: Annotated[float, Field(ge=0, le=1_000)] = 0.0
+
+
+class MLPParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hidden_width: Annotated[int, Field(ge=8, le=1_024)] = 128
+    hidden_layers: Annotated[int, Field(ge=1, le=8)] = 2
+    dropout: Annotated[float, Field(ge=0, lt=0.9)] = 0.1
+    learning_rate: Annotated[float, Field(gt=0, le=0.1)] = 0.001
+    max_epochs: Annotated[int, Field(ge=1, le=500)] = 100
+
+
+PARAMETER_MODELS: dict[str, type[BaseModel]] = {
+    "dummy": DummyParameters,
+    "linear": LinearParameters,
+    "random_forest": ForestParameters,
+    "extra_trees": ForestParameters,
+    "hist_gradient_boosting": HistogramBoostingParameters,
+    "mlp": MLPParameters,
+}
+
+
+class ExperimentResources(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cpu_cores: Annotated[int, Field(ge=1, le=32)] = 4
+    memory_gb: Annotated[int, Field(ge=1, le=64)] = 8
+    timeout_seconds: Annotated[int, Field(ge=10, le=86_400)] = 3_600
+
+
 class ExperimentSpec(BaseModel):
     """Declarative experiment contract; never arbitrary executable source."""
 
@@ -73,12 +130,14 @@ class ExperimentSpec(BaseModel):
     model_family: Literal[
         "dummy", "linear", "random_forest", "extra_trees", "hist_gradient_boosting", "mlp"
     ]
+    model_parameters: dict[str, int | float | str | bool | None] = Field(default_factory=dict)
     numeric_imputer: Literal["mean", "median"] = "median"
     categorical_imputer: Literal["most_frequent", "constant"] = "most_frequent"
     categorical_encoder: Literal["one_hot", "ordinal"] = "one_hot"
     scale_numeric: bool = False
     use_gpu: bool = False
     workspace: str
+    resources: ExperimentResources = Field(default_factory=ExperimentResources)
 
     @field_validator("workspace")
     @classmethod
@@ -97,6 +156,11 @@ class ExperimentSpec(BaseModel):
             raise ValueError("classification metric used for regression")
         if self.use_gpu and self.model_family != "mlp":
             raise ValueError("v1 permits GPU use only for the bounded MLP")
+        parameter_model = PARAMETER_MODELS[self.model_family]
+        normalized = parameter_model.model_validate(self.model_parameters).model_dump(
+            exclude_none=True
+        )
+        object.__setattr__(self, "model_parameters", normalized)
         return self
 
 

@@ -89,3 +89,31 @@ def test_gpu_is_restricted_to_mlp() -> None:
             workspace="campaign/run",
             use_gpu=True,
         )
+
+
+def test_model_parameters_are_normalized_and_bounded() -> None:
+    spec = ExperimentSpec(
+        dataset=dataset(),
+        primary_metric="roc_auc",
+        model_family="random_forest",
+        model_parameters={"n_estimators": 10, "max_depth": 3},
+        workspace="campaign/run",
+    )
+    assert spec.model_parameters["n_estimators"] == 10
+    assert spec.model_parameters["min_samples_leaf"] == 1
+    with pytest.raises(ValidationError):
+        ExperimentSpec(
+            dataset=dataset(),
+            primary_metric="roc_auc",
+            model_family="random_forest",
+            model_parameters={"n_estimators": 1},
+            workspace="campaign/run",
+        )
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        ExperimentSpec(
+            dataset=dataset(),
+            primary_metric="roc_auc",
+            model_family="linear",
+            model_parameters={"arbitrary_code": "no"},
+            workspace="campaign/run",
+        )

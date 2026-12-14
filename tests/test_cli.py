@@ -120,3 +120,30 @@ def test_baseline_command_rejects_unknown_family(tmp_path: Path) -> None:
     )
     assert result.exit_code != 0
     assert "dummy or linear" in result.output
+
+
+def test_execute_experiment_command_compiles_typed_specification(tmp_path: Path) -> None:
+    manifest, cache = cli_fixture(tmp_path)
+    workspace_root = tmp_path / "workspaces"
+    result = CliRunner().invoke(
+        app,
+        [
+            "execute-experiment",
+            "7",
+            "random_forest",
+            "campaign/run-1",
+            "--parameters",
+            '{"n_estimators": 10}',
+            "--max-splits",
+            "1",
+            "--manifest-path",
+            str(manifest),
+            "--cache",
+            str(cache),
+            "--workspace-root",
+            str(workspace_root),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert '"status": "completed"' in result.output
+    assert (workspace_root / "campaign" / "run-1" / "run.json").is_file()

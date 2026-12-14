@@ -57,7 +57,7 @@ strict = true
 packages = ["experimentforge"]
 
 [[tool.mypy.overrides]]
-module = ["pandas.*", "scipy.*", "sklearn.*"]
+module = ["pandas.*", "scipy.*", "sklearn.*", "threadpoolctl.*"]
 ignore_missing_imports = true
 
 [tool.coverage.run]

@@ -87,3 +87,31 @@ def test_multiclass_baseline_uses_log_loss() -> None:
 def test_invalid_split_limit_is_rejected() -> None:
     with pytest.raises(ValueError, match="positive"):
         run_baseline(task(TaskType.BINARY), "dummy", max_splits=0)
+
+
+@pytest.mark.parametrize(
+    ("family", "parameters"),
+    [
+        ("random_forest", {"n_estimators": 10}),
+        ("extra_trees", {"n_estimators": 10}),
+        ("hist_gradient_boosting", {"max_iter": 10}),
+    ],
+)
+def test_tree_and_boosting_models_execute_for_classification(
+    family: str, parameters: dict[str, int]
+) -> None:
+    result = run_baseline(  # type: ignore[arg-type]
+        task(TaskType.BINARY), family, max_splits=1, parameters=parameters
+    )
+    assert result.metric == "roc_auc"
+    assert 0 <= result.mean_score <= 1
+
+
+@pytest.mark.parametrize("family", ["random_forest", "extra_trees", "hist_gradient_boosting"])
+def test_tree_and_boosting_models_execute_for_regression(family: str) -> None:
+    parameters = {"n_estimators": 10} if family != "hist_gradient_boosting" else {"max_iter": 10}
+    result = run_baseline(  # type: ignore[arg-type]
+        task(TaskType.REGRESSION), family, max_splits=1, parameters=parameters
+    )
+    assert result.metric == "rmse"
+    assert result.mean_score >= 0

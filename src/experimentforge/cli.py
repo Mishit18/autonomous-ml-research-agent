@@ -23,7 +23,8 @@ from experimentforge.data.openml import (
     verify_cached_manifest,
     write_manifest,
 )
-from experimentforge.domain.models import TaskType
+from experimentforge.domain.models import DatasetRef, ExperimentSpec, TaskType
+from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.research.baselines import run_baseline
 from experimentforge.research.profiling import detect_split_overlap, profile_data
 
@@ -176,6 +177,48 @@ def baseline_task(
     destination = output or Path(f"artifacts/baselines/task-{task_id}-{family}.json")
     _write_json(destination, asdict(result))
     typer.echo(f"Wrote baseline result to {destination}")
+
+
+@app.command("execute-experiment")
+def execute_experiment(
+    task_id: int,
+    family: str,
+    workspace: str,
+    parameters: str = typer.Option("{}", help="JSON object of bounded model parameters"),
+    max_splits: int | None = typer.Option(None, min=1),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    workspace_root: Path = Path("artifacts/workspaces"),
+) -> None:
+    """Compile and execute one allowlisted experiment specification."""
+    decoded_parameters = json.loads(parameters)
+    if not isinstance(decoded_parameters, dict):
+        raise typer.BadParameter("parameters must decode to a JSON object")
+    manifest = _read_manifest(manifest_path)
+    entry = _manifest_entry(manifest, task_id)
+    loaded = load_task(entry, cache)
+    primary_metric = {
+        TaskType.BINARY: "roc_auc",
+        TaskType.MULTICLASS: "log_loss",
+        TaskType.REGRESSION: "rmse",
+    }[entry.task_type]
+    spec = ExperimentSpec(
+        dataset=DatasetRef(
+            suite=entry.suite,  # type: ignore[arg-type]
+            task_id=entry.task_id,
+            dataset_id=entry.dataset_id,
+            dataset_version=entry.dataset_version,
+            target=entry.target,
+            task_type=entry.task_type,
+            sha256=entry.source_sha256,
+        ),
+        primary_metric=primary_metric,  # type: ignore[arg-type]
+        model_family=family,  # type: ignore[arg-type]
+        model_parameters=decoded_parameters,
+        workspace=workspace,
+    )
+    record = ExperimentEngine(workspace_root).execute(spec, loaded, max_splits=max_splits)
+    typer.echo(record.model_dump_json(indent=2))
 
 
 if __name__ == "__main__":
