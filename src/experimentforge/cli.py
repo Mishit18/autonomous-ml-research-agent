@@ -34,7 +34,12 @@ from experimentforge.domain.models import (
 )
 from experimentforge.evaluation.suite import evaluate_suite
 from experimentforge.execution.engine import ExperimentEngine
-from experimentforge.execution.sandbox import DockerWorkerPolicy, DockerWorkerRunner, WorkerRequest
+from experimentforge.execution.sandbox import (
+    DockerWorkerPolicy,
+    DockerWorkerRunner,
+    IsolatedExperimentEngine,
+    WorkerRequest,
+)
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
@@ -465,6 +470,9 @@ def benchmark_run(
     study_timeout_seconds: int = typer.Option(1_800, min=10, max=86_400),
     manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
     cache: Path = Path("data/cache"),
+    isolated: bool = typer.Option(False, help="Run every experiment in the bounded Docker worker"),
+    worker_image: str = typer.Option("experimentforge-worker:dev"),
+    control_root: Path = Path("artifacts/benchmark-worker-control"),
 ) -> None:
     """Run or resume the fixed sequential multi-task benchmark protocol."""
     if partition not in {"development", "locked"}:
@@ -475,11 +483,22 @@ def benchmark_run(
         trials_per_family=trials_per_family,
         study_timeout_seconds=study_timeout_seconds,
     )
+    benchmark_output = output_root / protocol.protocol_id / partition
+    engine = None
+    if partition == "locked" or isolated:
+        engine = IsolatedExperimentEngine(
+            benchmark_output / "workspaces",
+            runner=DockerWorkerRunner(DockerWorkerPolicy(image=worker_image)),
+            manifest_file=manifest_path,
+            cache_root=cache,
+            control_root=control_root / protocol.protocol_id / partition,
+        )
     summary = BenchmarkRunner(
         manifest=_read_manifest(manifest_path),
         cache_root=cache,
-        output_root=output_root / protocol.protocol_id / partition,
+        output_root=benchmark_output,
         protocol=protocol,
+        engine=engine,
     ).run()
     typer.echo(summary.model_dump_json(indent=2, exclude={"tasks"}))
     if summary.failures:

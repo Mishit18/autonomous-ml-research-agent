@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from experimentforge.data.loader import LoadedTask
 from experimentforge.domain.models import ExperimentSpec
 from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.execution.sandbox import IsolatedExperimentEngine
 
 
 class StudyBudget(BaseModel):
@@ -72,7 +73,7 @@ def _suggest(trial: optuna.Trial, family: str) -> dict[str, int | float]:
 
 
 class OptunaStudyRunner:
-    def __init__(self, engine: ExperimentEngine) -> None:
+    def __init__(self, engine: ExperimentEngine | IsolatedExperimentEngine) -> None:
         self.engine = engine
 
     def run(self, base_spec: ExperimentSpec, task: LoadedTask, budget: StudyBudget) -> StudySummary:

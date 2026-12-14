@@ -24,6 +24,12 @@ On timeout the controller addresses the container by its experiment-derived name
 result records exit code `124` and `timed_out=true`. Existing nonempty output roots fail closed, so a
 retry cannot silently overwrite evidence.
 
+`IsolatedExperimentEngine` applies this boundary to optimization and benchmark runs. Each run writes
+to a unique empty staging mount. The controller verifies the run manifest and every artifact digest,
+then atomically moves the completed workspace into the benchmark tree. A timeout, nonzero exit,
+missing manifest, or digest mismatch leaves the public benchmark tree unchanged and records a
+controller outcome for diagnosis.
+
 GPU access is absent by default. A validated MLP specification with `use_gpu=true` adds only
 `--gpus device=0`. Campaign policy separately limits concurrent GPU work to one job.
 
@@ -44,6 +50,9 @@ The Python process is not presented as a security sandbox. Native execution via
 `execute-experiment` is a development convenience and does not satisfy the isolated-worker gate.
 Release benchmarks and agent-dispatched work must use `execute-isolated` or the equivalent Compose
 worker configuration.
+
+`experimentforge benchmark-run locked` always constructs the isolated engine. There is no native
+locked-execution flag. Development benchmarks can exercise the identical path with `--isolated`.
 
 ## Verification status
 

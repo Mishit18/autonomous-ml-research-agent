@@ -15,8 +15,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from experimentforge.data.loader import LoadedTask, load_task
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
-from experimentforge.domain.models import DatasetRef, ExperimentSpec, TaskType
+from experimentforge.domain.models import DatasetRef, ExperimentResources, ExperimentSpec, TaskType
 from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.execution.sandbox import IsolatedExperimentEngine
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.research.baselines import BaselineResult
 from experimentforge.research.comparison import (
@@ -177,12 +178,20 @@ class BenchmarkRunner:
         cache_root: Path,
         output_root: Path,
         protocol: BenchmarkProtocol,
+        engine: ExperimentEngine | IsolatedExperimentEngine | None = None,
     ) -> None:
         self.manifest = manifest
         self.cache_root = cache_root
         self.output_root = output_root.resolve()
         self.protocol = protocol
-        self.engine = ExperimentEngine(self.output_root / "workspaces")
+        workspace_root = self.output_root / "workspaces"
+        self.engine = engine or ExperimentEngine(workspace_root)
+        if self.engine.workspace_root != workspace_root.resolve():
+            raise ValueError("benchmark engine workspace root differs from benchmark output root")
+        if protocol.partition == "locked" and not isinstance(
+            self.engine, IsolatedExperimentEngine
+        ):
+            raise ValueError("locked benchmarks require the isolated experiment engine")
 
     def _load_result(self, workspace: str) -> BaselineResult:
         self.engine.verify_workspace(workspace)
@@ -200,6 +209,7 @@ class BenchmarkRunner:
             primary_metric=_metric(task.entry.task_type),  # type: ignore[arg-type]
             model_family=family,
             workspace=workspace,
+            resources=ExperimentResources(timeout_seconds=self.protocol.study_timeout_seconds),
         )
         self.engine.execute(spec, task, max_splits=self.protocol.max_splits)
         return self._load_result(workspace)
@@ -216,6 +226,7 @@ class BenchmarkRunner:
             model_family=family,
             categorical_encoder="ordinal" if family == "hist_gradient_boosting" else "one_hot",
             workspace=workspace,
+            resources=ExperimentResources(timeout_seconds=self.protocol.study_timeout_seconds),
         )
         study = OptunaStudyRunner(self.engine).run(
             spec,

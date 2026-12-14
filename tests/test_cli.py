@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from typer.testing import CliRunner
@@ -8,7 +9,7 @@ from typer.testing import CliRunner
 from experimentforge.cli import app
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import TaskType
-from experimentforge.execution.sandbox import WorkerOutcome
+from experimentforge.execution.sandbox import IsolatedExperimentEngine, WorkerOutcome
 
 
 def test_validate_config_uses_offline_defaults() -> None:
@@ -301,6 +302,40 @@ def test_optimize_command_runs_bounded_study(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert '"completed_trials": 1' in result.output
     assert (workspace_root / "study" / "study.json").is_file()
+
+
+def test_locked_benchmark_forces_isolated_engine(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, cache = cli_fixture(tmp_path)
+    observed: list[object] = []
+    summary = Mock()
+    summary.failures = ()
+    summary.model_dump_json.return_value = "{}"
+
+    def run(runner: object) -> object:
+        observed.append(runner.engine)  # type: ignore[attr-defined]
+        return summary
+
+    monkeypatch.setattr("experimentforge.cli.BenchmarkRunner.run", run)
+    result = CliRunner().invoke(
+        app,
+        [
+            "benchmark-run",
+            "locked",
+            "--output-root",
+            str(tmp_path / "benchmarks"),
+            "--manifest-path",
+            str(manifest),
+            "--cache",
+            str(cache),
+            "--control-root",
+            str(tmp_path / "control"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert len(observed) == 1
+    assert isinstance(observed[0], IsolatedExperimentEngine)
 
 
 def test_compare_runs_command_writes_statistical_evidence(tmp_path: Path) -> None:

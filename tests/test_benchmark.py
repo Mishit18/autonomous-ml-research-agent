@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
@@ -109,3 +110,13 @@ def test_benchmark_records_task_failures_without_losing_summary(
     assert summary.completed_tasks == 0
     assert summary.failures[0].message == "controlled load failure"
     assert (tmp_path / "benchmark" / "summary.json").is_file()
+
+
+def test_locked_benchmark_rejects_native_engine(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="locked benchmarks require"):
+        BenchmarkRunner(
+            manifest=DatasetManifest(entries=()),
+            cache_root=tmp_path / "cache",
+            output_root=tmp_path / "benchmark",
+            protocol=BenchmarkProtocol(partition="locked"),
+        )

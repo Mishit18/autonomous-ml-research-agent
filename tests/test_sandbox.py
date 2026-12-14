@@ -5,13 +5,18 @@ from unittest.mock import Mock
 import pytest
 
 from experimentforge.domain.models import DatasetRef, ExperimentResources, ExperimentSpec, TaskType
+from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import (
     DockerWorkerPolicy,
     DockerWorkerRunner,
+    IsolatedExperimentEngine,
+    IsolatedWorkerError,
     SandboxPolicyError,
+    WorkerOutcome,
     WorkerRequest,
     build_docker_command,
 )
+from tests.test_execution_engine import loaded_task, specification
 
 
 def request(timeout: int = 10) -> WorkerRequest:
@@ -137,3 +142,95 @@ def test_runner_kills_timed_out_container(tmp_path: Path, monkeypatch: pytest.Mo
     assert result.timed_out
     assert result.exit_code == 124
     assert run.call_args_list[1].args[0][1] == "kill"
+
+
+def test_isolated_engine_publishes_only_verified_worker_output(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+
+    def run_worker(worker_request: WorkerRequest, **kwargs: object) -> WorkerOutcome:
+        output_root = kwargs["output_root"]
+        assert isinstance(output_root, Path)
+        ExperimentEngine(output_root).execute(
+            worker_request.spec,
+            loaded_task(),
+            max_splits=worker_request.max_splits,
+        )
+        return WorkerOutcome(
+            container_name="bounded-worker",
+            exit_code=0,
+            timed_out=False,
+            stdout="ok",
+            stderr="",
+        )
+
+    runner.run.side_effect = run_worker
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+    )
+    spec = specification("task/trial", "linear")
+    record = engine.execute(spec, loaded_task(), max_splits=1)
+    assert record.status == "completed"
+    assert engine.verify_workspace("task/trial") == record
+    assert (tmp_path / "published/task/trial/run.json").is_file()
+    assert (tmp_path / "control/outcomes" / f"{spec.experiment_id}.json").is_file()
+
+
+def test_isolated_engine_never_publishes_timed_out_output(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+    runner.run.return_value = WorkerOutcome(
+        container_name="bounded-worker",
+        exit_code=124,
+        timed_out=True,
+        stdout="",
+        stderr="deadline exceeded",
+    )
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+    )
+    spec = specification("task/trial", "linear")
+    with pytest.raises(IsolatedWorkerError, match="timed out"):
+        engine.execute(spec, loaded_task(), max_splits=1)
+    assert not (tmp_path / "published/task/trial").exists()
+    outcome = tmp_path / "control/outcomes" / f"{spec.experiment_id}.json"
+    assert WorkerOutcome.model_validate_json(outcome.read_text()).timed_out
+
+
+def test_isolated_engine_rejects_unverified_success_output(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+    runner.run.return_value = WorkerOutcome(
+        container_name="bounded-worker",
+        exit_code=0,
+        timed_out=False,
+        stdout="claimed success",
+        stderr="",
+    )
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+    )
+    with pytest.raises(Exception, match=r"workspace is outside|manifest is missing"):
+        engine.execute(specification("task/trial", "linear"), loaded_task(), max_splits=1)
+    assert not (tmp_path / "published/task/trial").exists()

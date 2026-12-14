@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 from typing import Annotated
@@ -9,10 +10,20 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from experimentforge.domain.models import ExperimentSpec
+from experimentforge.execution.engine import ExecutionPolicyError, ExperimentEngine, RunRecord
 
 
 class SandboxPolicyError(RuntimeError):
     """Raised when an isolated worker cannot be launched safely."""
+
+
+class IsolatedWorkerError(RuntimeError):
+    """Raised when a bounded worker does not produce a verified completed run."""
+
+    def __init__(self, outcome: WorkerOutcome) -> None:
+        self.outcome = outcome
+        reason = "timed out" if outcome.timed_out else f"exited {outcome.exit_code}"
+        super().__init__(f"isolated worker {reason}: {outcome.stderr[-500:]}")
 
 
 class WorkerRequest(BaseModel):
@@ -197,3 +208,78 @@ class DockerWorkerRunner:
             stdout=completed.stdout,
             stderr=completed.stderr,
         )
+
+
+class IsolatedExperimentEngine:
+    """ExperimentEngine-compatible facade that publishes only verified container output."""
+
+    tracker = None
+
+    def __init__(
+        self,
+        workspace_root: Path,
+        *,
+        runner: DockerWorkerRunner,
+        manifest_file: Path,
+        cache_root: Path,
+        control_root: Path,
+    ) -> None:
+        self.workspace_root = workspace_root.resolve()
+        self.workspace_root.mkdir(parents=True, exist_ok=True)
+        self.runner = runner
+        self.manifest_file = manifest_file.resolve()
+        self.cache_root = cache_root.resolve()
+        self.control_root = control_root.resolve()
+        self.control_root.mkdir(parents=True, exist_ok=True)
+        if self.workspace_root.anchor.casefold() != self.control_root.anchor.casefold():
+            raise SandboxPolicyError("control and workspace roots must share a filesystem")
+        self._published = ExperimentEngine(self.workspace_root)
+
+    def verify_workspace(self, relative: str) -> RunRecord:
+        return self._published.verify_workspace(relative)
+
+    def execute(
+        self,
+        spec: ExperimentSpec,
+        task: object,
+        *,
+        max_splits: int | None = None,
+        parent_run_id: str | None = None,
+    ) -> RunRecord:
+        del task
+        if parent_run_id is not None:
+            raise SandboxPolicyError("isolated engine does not accept an in-process tracker parent")
+        destination = (self.workspace_root / spec.workspace).resolve()
+        if not destination.is_relative_to(self.workspace_root):
+            raise ExecutionPolicyError("resolved workspace escapes the configured root")
+        if destination.exists():
+            raise ExecutionPolicyError("experiment workspace already exists")
+        staging = self.control_root / "outputs" / spec.experiment_id.hex
+        staging.mkdir(parents=True, exist_ok=False)
+        outcome = self.runner.run(
+            WorkerRequest(spec=spec, max_splits=max_splits),
+            control_root=self.control_root / "requests",
+            manifest_file=self.manifest_file,
+            cache_root=self.cache_root,
+            output_root=staging,
+        )
+        outcome_path = self.control_root / "outcomes" / f"{spec.experiment_id}.json"
+        outcome_path.parent.mkdir(parents=True, exist_ok=True)
+        outcome_path.write_text(outcome.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        if outcome.exit_code != 0 or outcome.timed_out:
+            raise IsolatedWorkerError(outcome)
+        staged_engine = ExperimentEngine(staging)
+        staged_engine.verify_workspace(spec.workspace)
+        source = (staging / spec.workspace).resolve()
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(source, destination)
+        current = source.parent
+        while current != staging.parent:
+            try:
+                current.rmdir()
+            except OSError:
+                break
+            if current == staging:
+                break
+            current = current.parent
+        return self._published.verify_workspace(spec.workspace)

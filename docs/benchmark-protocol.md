@@ -25,6 +25,11 @@ calls. Histogram boosting uses ordinal categorical encoding to avoid dense one-h
 Extra Trees uses the standard leakage-safe pipeline. All model execution remains subject to the
 typed specification and single-worker implementation.
 
+Locked execution additionally routes every anchor, baseline, and candidate trial through the
+non-root Docker worker. Its cache is read-only, network is disabled, resources and wall time are
+enforced externally, and output is staged until its run manifest and artifact hashes verify. The CLI
+forces this backend for `benchmark-run locked`; native execution is development-only.
+
 ## Cross-task normalization
 
 For a higher-is-better metric, the baseline anchor gap is `linear - dummy`; for a lower-is-better
