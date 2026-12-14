@@ -11,6 +11,20 @@ network access. Ollama is the local reasoning default, while CI explicitly uses 
 offline mock. Hosted providers are optional, disabled
 by default, and capped at a lifetime $5.
 
+## Quick start
+
+```bash
+git clone https://github.com/Mishit18/autonomous-ml-research-agent.git
+cd autonomous-ml-research-agent
+docker compose up --build --wait
+```
+
+Open the Streamlit operator UI at `http://127.0.0.1:8501` and FastAPI documentation at
+`http://127.0.0.1:8000/docs`. Compose uses the deterministic offline provider, so this demo needs
+no API key, hosted call, private dataset, or GPU. Follow the **[five-minute operator
+demo](docs/demo.md)** to create a campaign, inspect audited checkpoints, exercise run controls,
+compare candidates, and browse immutable artifacts. Stop it with `docker compose down`.
+
 ## Current status
 
 The foundation, locked dataset layer, profiling/leakage checks, deterministic baselines, typed
