@@ -331,6 +331,8 @@ def test_locked_benchmark_forces_isolated_engine(
             str(cache),
             "--control-root",
             str(tmp_path / "control"),
+            "--worker-image",
+            "sha256:" + "b" * 64,
         ],
     )
     assert result.exit_code == 0, result.output

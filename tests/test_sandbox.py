@@ -112,6 +112,18 @@ def test_policy_rejects_injection_and_nonempty_output(tmp_path: Path) -> None:
         )
 
 
+def test_locked_policy_requires_immutable_image_reference() -> None:
+    with pytest.raises(ValueError, match="immutable SHA-256"):
+        DockerWorkerPolicy(image="experimentforge-worker:dev", require_immutable_image=True)
+    image_id = "sha256:" + "b" * 64
+    assert DockerWorkerPolicy(image=image_id, require_immutable_image=True).image == image_id
+    repository_digest = "registry.example/worker@sha256:" + "c" * 64
+    assert (
+        DockerWorkerPolicy(image=repository_digest, require_immutable_image=True).image
+        == repository_digest
+    )
+
+
 def test_runner_returns_process_result(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _request_file, manifest, cache, output = paths(tmp_path)
     run = Mock(return_value=CompletedProcess([], 0, "ok", ""))

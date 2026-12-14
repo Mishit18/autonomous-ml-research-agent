@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from experimentforge.domain.models import ExperimentSpec
 from experimentforge.execution.engine import ExecutionPolicyError, ExperimentEngine, RunRecord
@@ -38,6 +39,7 @@ class DockerWorkerPolicy(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     image: str = "experimentforge-worker:dev"
+    require_immutable_image: bool = False
     pids_limit: Annotated[int, Field(ge=32, le=1_024)] = 256
     tmpfs_mb: Annotated[int, Field(ge=16, le=1_024)] = 64
 
@@ -49,6 +51,15 @@ class DockerWorkerPolicy(BaseModel):
         if any(character in value for character in ";|&`$<>"):
             raise ValueError("worker image contains forbidden shell metacharacters")
         return value
+
+    @model_validator(mode="after")
+    def validate_immutable_image(self) -> DockerWorkerPolicy:
+        immutable = re.fullmatch(r"sha256:[a-f0-9]{64}", self.image) or re.fullmatch(
+            r"[^@\s]+@sha256:[a-f0-9]{64}", self.image
+        )
+        if self.require_immutable_image and immutable is None:
+            raise ValueError("locked worker image must use an immutable SHA-256 reference")
+        return self
 
 
 class WorkerOutcome(BaseModel):

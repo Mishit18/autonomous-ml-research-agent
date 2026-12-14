@@ -37,6 +37,8 @@ budget remains seeded, single-worker, trial-limited, and resumable.
 - Partial, failed, timed-out, or falsely successful output never becomes a benchmark workspace.
 - Data acquisition remains outside the worker and the cache is mounted read-only.
 - The locked benchmark now requires Docker and a current worker image.
+- Locked execution rejects mutable tags and accepts only an image ID or repository digest with a
+  full SHA-256 value.
 - Machine-local controller requests, outcomes, staging remnants, and Optuna databases remain
   operational audit state; portable completed artifacts remain the public benchmark evidence.
 - The untouched locked split remains unopened until the full protocol and image identity are frozen.

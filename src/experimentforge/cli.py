@@ -488,7 +488,12 @@ def benchmark_run(
     if partition == "locked" or isolated:
         engine = IsolatedExperimentEngine(
             benchmark_output / "workspaces",
-            runner=DockerWorkerRunner(DockerWorkerPolicy(image=worker_image)),
+            runner=DockerWorkerRunner(
+                DockerWorkerPolicy(
+                    image=worker_image,
+                    require_immutable_image=partition == "locked",
+                )
+            ),
             manifest_file=manifest_path,
             cache_root=cache,
             control_root=control_root / protocol.protocol_id / partition,

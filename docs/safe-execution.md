@@ -52,7 +52,8 @@ Release benchmarks and agent-dispatched work must use `execute-isolated` or the 
 worker configuration.
 
 `experimentforge benchmark-run locked` always constructs the isolated engine. There is no native
-locked-execution flag. Development benchmarks can exercise the identical path with `--isolated`.
+locked-execution flag, and the worker reference must be an immutable `sha256:...` image ID or
+repository digest. Development benchmarks can exercise the identical path with `--isolated`.
 
 ## Verification status
 
