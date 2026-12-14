@@ -1,0 +1,52 @@
+# Operator interfaces
+
+ExperimentForge exposes the same bounded research controls through a Python CLI, a loopback-only
+FastAPI service, and a Streamlit operator UI. The interfaces orchestrate the checkpointed campaign
+graph; they do not grant workers broader filesystem, process, or network permissions.
+
+## Local startup
+
+```powershell
+experimentforge-api
+python -m streamlit run src/experimentforge/ui.py --server.port 8501
+```
+
+The API defaults to `http://127.0.0.1:8000`. Enter that URL in the Streamlit sidebar. Production
+deployment uses the Docker Compose service names instead of making the worker reachable directly.
+
+## HTTP contract
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Readiness check |
+| `POST` | `/campaigns` | Validate, start, and checkpoint a bounded campaign |
+| `GET` | `/campaigns/{id}` | Read the durable campaign snapshot |
+| `POST` | `/campaigns/{id}/resume` | Resume a paused campaign, optionally recording approval |
+| `POST` | `/campaigns/{id}/cancel` | Persist cancellation of a non-terminal campaign |
+| `GET` | `/campaigns/{id}/events` | Replay audited campaign events as server-sent events |
+| `POST` | `/comparisons` | Compare compatible result artifacts statistically |
+| `GET` | `/artifacts?prefix=&limit=` | Browse at most 1,000 confined artifact entries |
+| `GET` | `/artifacts/{path}` | Download one confined artifact |
+
+Request bodies reject unknown fields. Campaign identifiers are typed UUIDs. Artifact paths are
+resolved beneath the configured artifact root and reject absolute paths and traversal. The API
+never executes an arbitrary command or accepts arbitrary code.
+
+The event endpoint currently replays all persisted audit records followed by the current status.
+This makes disconnect/reconnect deterministic and allows clients to use the audit sequence as an
+event ID. Later releases may add tailing without changing the persisted event schema.
+
+## Failure behavior
+
+- Unknown campaigns and artifacts return `404`.
+- Invalid or incompatible comparison payloads return `422`.
+- Invalid terminal-state transitions or missing approval evidence return `409`.
+- Unsafe artifact paths return `400`.
+- Validation errors are handled before state mutation.
+
+## Trust boundary
+
+Only API and UI ports may be exposed. Dataset acquisition remains a separate checksum-pinned step.
+Research execution is delegated to the allowlisted worker interface, whose container is non-root,
+workspace-confined, resource-limited, and network-disabled. Hosted model access remains disabled
+without credentials and governed by the atomic lifetime budget ledger and kill switch.

@@ -1,0 +1,120 @@
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from experimentforge.api import ApiSettings, create_app
+
+
+def client(tmp_path: Path) -> TestClient:
+    return TestClient(
+        create_app(
+            ApiSettings(
+                campaign_database=tmp_path / "campaigns.db",
+                artifact_root=tmp_path / "artifacts",
+            )
+        )
+    )
+
+
+def test_health_and_campaign_lifecycle_with_sse(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    assert api.get("/health").json()["status"] == "ok"
+    created = api.post(
+        "/campaigns",
+        json={
+            "task_id": 361235,
+            "objective": "Improve validation performance with bounded experiments.",
+            "exceptional_action": True,
+        },
+    )
+    assert created.status_code == 201
+    paused = created.json()
+    assert paused["status"] == "paused"
+    campaign_id = paused["campaign_id"]
+    status = api.get(f"/campaigns/{campaign_id}")
+    assert status.status_code == 200
+    events = api.get(f"/campaigns/{campaign_id}/events")
+    assert events.headers["content-type"].startswith("text/event-stream")
+    assert "event: audit" in events.text
+    resumed = api.post(
+        f"/campaigns/{campaign_id}/resume",
+        json={"approve": True, "approved_by": "api-reviewer@example.test"},
+    )
+    assert resumed.status_code == 200
+    assert resumed.json()["status"] == "completed"
+    assert api.post(f"/campaigns/{campaign_id}/cancel").status_code == 409
+
+
+def test_missing_campaign_and_invalid_approval_return_http_errors(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    missing = "00000000-0000-0000-0000-000000000001"
+    assert api.get(f"/campaigns/{missing}").status_code == 404
+    created = api.post(
+        "/campaigns",
+        json={
+            "task_id": 1,
+            "objective": "A sufficiently detailed bounded test objective.",
+            "exceptional_action": True,
+        },
+    ).json()
+    response = api.post(f"/campaigns/{created['campaign_id']}/resume", json={"approve": True})
+    assert response.status_code == 409
+
+
+def _result(family: str, scores: tuple[float, ...]) -> dict[str, object]:
+    return {
+        "task_id": 7,
+        "model_family": family,
+        "metric": "roc_auc",
+        "higher_is_better": True,
+        "fold_results": [
+            {
+                "repeat": 0,
+                "fold": index,
+                "score": score,
+                "fit_seconds": 0.1,
+                "predict_seconds": 0.01,
+                "train_rows": 80,
+                "test_rows": 20,
+            }
+            for index, score in enumerate(scores)
+        ],
+        "mean_score": sum(scores) / len(scores),
+        "std_score": 0.0,
+    }
+
+
+def test_comparison_endpoint_returns_statistical_decision(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    response = api.post(
+        "/comparisons",
+        json={
+            "baseline": _result("linear", (0.5, 0.51, 0.49)),
+            "challenger": _result("extra_trees", (0.7, 0.71, 0.69)),
+            "bootstrap_samples": 500,
+            "practical_threshold": 0.01,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["decision"] == "challenger"
+    invalid = api.post("/comparisons", json={"baseline": {}, "challenger": {}})
+    assert invalid.status_code == 422
+
+
+def test_artifact_browsing_is_confined(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    artifact_root = tmp_path / "artifacts"
+    artifact_root.mkdir()
+    (artifact_root / "result.json").write_text(json.dumps({"score": 1}))
+    (artifact_root / "second.json").write_text(json.dumps({"score": 2}))
+    listing = api.get("/artifacts")
+    assert listing.status_code == 200
+    assert listing.json()[0]["path"] == "result.json"
+    assert len(api.get("/artifacts?limit=1").json()) == 1
+    assert api.get("/artifacts?limit=1001").status_code == 422
+    downloaded = api.get("/artifacts/result.json")
+    assert downloaded.status_code == 200
+    assert json.loads(downloaded.content)["score"] == 1
+    assert api.get("/artifacts/../outside.txt").status_code in {400, 404}
+    assert api.get("/artifacts/missing.json").status_code == 404
