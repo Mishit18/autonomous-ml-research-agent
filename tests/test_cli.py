@@ -17,6 +17,45 @@ def test_validate_config_uses_offline_defaults() -> None:
     assert '"hosted_enabled": false' in result.stdout
 
 
+def test_checkpointed_agent_cli_start_status_and_approval_resume(tmp_path: Path) -> None:
+    database = tmp_path / "campaigns.db"
+    runner = CliRunner()
+    started = runner.invoke(
+        app,
+        [
+            "agent-start",
+            "361235",
+            "Improve validation performance with bounded experiments.",
+            "--database",
+            str(database),
+            "--exceptional-action",
+        ],
+    )
+    assert started.exit_code == 0, started.output
+    paused = json.loads(started.stdout)
+    assert paused["status"] == "paused"
+    campaign_id = paused["campaign_id"]
+    status = runner.invoke(
+        app, ["agent-status", campaign_id, "--database", str(database)]
+    )
+    assert status.exit_code == 0, status.output
+    assert json.loads(status.stdout)["phase"] == "awaiting_approval"
+    resumed = runner.invoke(
+        app,
+        [
+            "agent-resume",
+            campaign_id,
+            "--approve",
+            "--approved-by",
+            "cli-reviewer@example.test",
+            "--database",
+            str(database),
+        ],
+    )
+    assert resumed.exit_code == 0, resumed.output
+    assert json.loads(resumed.stdout)["status"] == "completed"
+
+
 def cli_fixture(tmp_path: Path) -> tuple[Path, Path]:
     entry = ManifestEntry(
         suite="OpenML-CC18",

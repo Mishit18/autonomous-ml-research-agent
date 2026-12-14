@@ -44,6 +44,10 @@ Agent-dispatched runs use the Docker worker boundary described in
 [`safe-execution.md`](safe-execution.md). The native engine remains available for development, but
 does not count as isolated execution evidence.
 
+The control-plane lifecycle is implemented as a typed, SQLite-checkpointed LangGraph state machine.
+Its bounded transitions, recovery behavior, approvals, controls, and audit contract are described
+in [`agent-workflow.md`](agent-workflow.md).
+
 ## Optimization and experiment tracking
 
 Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed

@@ -3,9 +3,12 @@
 import json
 from dataclasses import asdict
 from pathlib import Path
+from uuid import UUID
 
 import typer
 
+from experimentforge.agent.graph import CampaignGraph
+from experimentforge.agent.state import CampaignState
 from experimentforge.config import Settings
 from experimentforge.data.loader import load_task
 from experimentforge.data.openml import (
@@ -83,6 +86,57 @@ def _tracker(database: Path | None, artifacts: Path) -> MLflowTracker | None:
     artifacts.mkdir(parents=True, exist_ok=True)
     database_uri = f"sqlite:///{database.resolve().as_posix()}"
     return MLflowTracker(database_uri, artifact_root_uri=artifacts.resolve().as_uri())
+
+
+@app.command("agent-start")
+def agent_start(
+    task_id: int,
+    objective: str,
+    database: Path = Path("artifacts/control/campaigns.db"),
+    exceptional_action: bool = False,
+) -> None:
+    """Start a checkpointed bounded research workflow."""
+    initial = CampaignState(
+        task_id=task_id,
+        objective=objective,
+        exceptional_action=exceptional_action,
+    )
+    with CampaignGraph(database) as graph:
+        result = graph.start(initial)
+    typer.echo(result.model_dump_json(indent=2))
+
+
+@app.command("agent-status")
+def agent_status(
+    campaign_id: UUID, database: Path = Path("artifacts/control/campaigns.db")
+) -> None:
+    """Read a campaign from its durable checkpoint."""
+    with CampaignGraph(database) as graph:
+        result = graph.snapshot(campaign_id)
+    typer.echo(result.model_dump_json(indent=2))
+
+
+@app.command("agent-resume")
+def agent_resume(
+    campaign_id: UUID,
+    approve: bool = False,
+    approved_by: str | None = None,
+    database: Path = Path("artifacts/control/campaigns.db"),
+) -> None:
+    """Resume a paused campaign, optionally recording independent approval."""
+    with CampaignGraph(database) as graph:
+        result = graph.resume(campaign_id, approve=approve, approved_by=approved_by)
+    typer.echo(result.model_dump_json(indent=2))
+
+
+@app.command("agent-cancel")
+def agent_cancel(
+    campaign_id: UUID, database: Path = Path("artifacts/control/campaigns.db")
+) -> None:
+    """Cancel a nonterminal checkpointed campaign."""
+    with CampaignGraph(database) as graph:
+        result = graph.cancel(campaign_id)
+    typer.echo(result.model_dump_json(indent=2))
 
 
 @app.callback()

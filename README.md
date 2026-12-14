@@ -14,7 +14,8 @@ runtime target. Hosted providers are optional, disabled by default, and capped a
 
 The foundation, locked dataset layer, profiling/leakage checks, deterministic baselines, typed
 experiment compiler, bounded Optuna search, MLflow-compatible tracking, statistical comparison,
-and bounded PyTorch MLP are implemented. The committed benchmark manifest pins 24
+bounded PyTorch MLP, isolated Docker workers, and the durable LangGraph control state machine are
+implemented. The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this
 repository. The public `v1.0.0` release remains governed by the acceptance contract in
@@ -37,6 +38,7 @@ experimentforge optimize-task 361235 hist_gradient_boosting airfoil-study --tria
 experimentforge execute-experiment 361235 mlp airfoil-mlp --parameters '{"max_epochs":10}' --max-splits 1
 docker build -f docker/worker.Dockerfile -t experimentforge-worker:dev .
 experimentforge execute-isolated 361235 linear airfoil-isolated artifacts/isolated-run --max-splits 1
+experimentforge agent-start 361235 "Improve validated regression performance reproducibly."
 experimentforge compare-runs baseline.json challenger.json comparison.json
 ```
 
