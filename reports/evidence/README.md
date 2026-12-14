@@ -70,3 +70,10 @@ non-root, network-disabled, capability-free, read-only-root worker with enforced
 `reports/airfoil-model-card/` contains the verified JSON and Markdown rendering of the development
 Airfoil model card. Every claim points to a committed artifact and pinned SHA-256 digest.
 
+## Multi-task development benchmark
+
+`benchmarks/benchmark-v1/development/` contains the first frozen eight-task development benchmark.
+All tasks completed without a failure and at zero hosted cost. Its median normalized improvement is
+`0.0`, so it is explicitly retained as a negative protocol result and is not presented as satisfying
+the release performance gate.
+

@@ -1,0 +1,68 @@
+{
+  "best_parameters": {
+    "l2_regularization": 0.015509913987594319,
+    "learning_rate": 0.03574712922600244,
+    "max_iter": 300,
+    "max_leaf_nodes": 97
+  },
+  "best_score": 16.866434836400718,
+  "best_trial": 0,
+  "completed_trials": 4,
+  "direction": "minimize",
+  "requested_trials": 4,
+  "study_name": "task-361264-hist_gradient_boosting-f73f40088ff5",
+  "trials": [
+    {
+      "experiment_id": "971b5db1-bc9d-4553-b6f2-6b5993579021",
+      "number": 0,
+      "parameters": {
+        "l2_regularization": 0.015509913987594319,
+        "learning_rate": 0.03574712922600244,
+        "max_iter": 300,
+        "max_leaf_nodes": 97
+      },
+      "score": 16.866434836400718,
+      "state": "complete",
+      "workspace": "task-361264/hist_gradient_boosting-study/trial-0000"
+    },
+    {
+      "experiment_id": "839d1551-1ce1-433a-88b6-9f0e3551e981",
+      "number": 1,
+      "parameters": {
+        "l2_regularization": 1.156732719914599,
+        "learning_rate": 0.01700037298921102,
+        "max_iter": 50,
+        "max_leaf_nodes": 21
+      },
+      "score": 18.65190561322753,
+      "state": "complete",
+      "workspace": "task-361264/hist_gradient_boosting-study/trial-0001"
+    },
+    {
+      "experiment_id": "1688ff2f-fb39-4230-8292-7ea80bd8860e",
+      "number": 2,
+      "parameters": {
+        "l2_regularization": 6.156997328235206,
+        "learning_rate": 0.07725378389307355,
+        "max_iter": 250,
+        "max_leaf_nodes": 17
+      },
+      "score": 17.258346744135487,
+      "state": "complete",
+      "workspace": "task-361264/hist_gradient_boosting-study/trial-0002"
+    },
+    {
+      "experiment_id": "9d571830-c23d-43d7-aefd-4ad2bc1c17a1",
+      "number": 3,
+      "parameters": {
+        "l2_regularization": 1.922346047064365e-05,
+        "learning_rate": 0.16967533607196555,
+        "max_iter": 100,
+        "max_leaf_nodes": 35
+      },
+      "score": 17.134578248206896,
+      "state": "complete",
+      "workspace": "task-361264/hist_gradient_boosting-study/trial-0003"
+    }
+  ]
+}
