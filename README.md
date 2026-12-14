@@ -44,6 +44,7 @@ experimentforge execute-isolated 361235 linear airfoil-isolated artifacts/isolat
 experimentforge agent-start 361235 "Improve validated regression performance reproducibly."
 experimentforge export-report report.json reports/evidence reports/generated/model-card
 experimentforge compare-runs baseline.json challenger.json comparison.json
+experimentforge evaluate-locked
 experimentforge-api
 python -m streamlit run src/experimentforge/ui.py
 ```
@@ -53,6 +54,11 @@ The API binds to `127.0.0.1:8000` by default and the Streamlit UI connects to it
 artifact access, and deployment boundaries.
 
 All required CI tests run without API keys, Ollama, a GPU, or network access.
+
+The checksum-pinned `locked-v1` evaluation contains 400 executable synthetic cases: 40 each for
+diagnosis, leakage, planning, policy, repair, recovery, budgets, champion selection, reporting, and
+end-to-end graph behavior. `experimentforge evaluate-locked` writes complete case-level evidence;
+the corpus uses no private or real-user data.
 
 To reproduce the one-time public-data acquisition and verify every cached byte:
 

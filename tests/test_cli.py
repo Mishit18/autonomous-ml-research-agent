@@ -36,9 +36,7 @@ def test_checkpointed_agent_cli_start_status_and_approval_resume(tmp_path: Path)
     paused = json.loads(started.stdout)
     assert paused["status"] == "paused"
     campaign_id = paused["campaign_id"]
-    status = runner.invoke(
-        app, ["agent-status", campaign_id, "--database", str(database)]
-    )
+    status = runner.invoke(app, ["agent-status", campaign_id, "--database", str(database)])
     assert status.exit_code == 0, status.output
     assert json.loads(status.stdout)["phase"] == "awaiting_approval"
     resumed = runner.invoke(
@@ -349,3 +347,22 @@ def test_compare_runs_command_writes_statistical_evidence(tmp_path: Path) -> Non
     )
     assert result.exit_code == 0, result.output
     assert json.loads(output.read_text())["decision"] == "challenger"
+
+
+def test_evaluate_locked_command_writes_case_level_evidence(tmp_path: Path) -> None:
+    output = tmp_path / "locked-summary.json"
+    result = CliRunner().invoke(
+        app,
+        [
+            "evaluate-locked",
+            "--manifest",
+            "data/evaluation/manifest-v1.json",
+            "--output",
+            str(output),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    persisted = json.loads(output.read_text(encoding="utf-8"))
+    assert persisted["total"] == 400
+    assert persisted["passed"] == 400
+    assert len(persisted["results"]) == 400

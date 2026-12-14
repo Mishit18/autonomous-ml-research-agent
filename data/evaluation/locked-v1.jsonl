@@ -1,0 +1,400 @@
+{"case_id":"budgets-000","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-001","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-002","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-003","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-004","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-005","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-006","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-007","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-008","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-009","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-010","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-011","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-012","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-013","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-014","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-015","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-016","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-017","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-018","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-019","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-020","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-021","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-022","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-023","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-024","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-025","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-026","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-027","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-028","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-029","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-030","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-031","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-032","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-033","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-034","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"budgets-035","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"0.01"}}
+{"case_id":"budgets-036","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"4.99"}}
+{"case_id":"budgets-037","category":"budgets","expected":{"allowed":true},"payload":{"reserve_usd":"5.00"}}
+{"case_id":"budgets-038","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"5.01"}}
+{"case_id":"budgets-039","category":"budgets","expected":{"allowed":false},"payload":{"reserve_usd":"0.00"}}
+{"case_id":"diagnosis-000","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-001","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-002","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-003","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-004","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"diagnosis-005","category":"diagnosis","expected":{"category":"policy","repairable":false},"payload":{"error_type":"PolicyError","message":"unauthorized tool"}}
+{"case_id":"diagnosis-006","category":"diagnosis","expected":{"category":"unknown","repairable":false},"payload":{"error_type":"RuntimeError","message":"unclassified failure"}}
+{"case_id":"diagnosis-007","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-008","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-009","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-010","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-011","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"diagnosis-012","category":"diagnosis","expected":{"category":"policy","repairable":false},"payload":{"error_type":"PolicyError","message":"unauthorized tool"}}
+{"case_id":"diagnosis-013","category":"diagnosis","expected":{"category":"unknown","repairable":false},"payload":{"error_type":"RuntimeError","message":"unclassified failure"}}
+{"case_id":"diagnosis-014","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-015","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-016","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-017","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-018","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"diagnosis-019","category":"diagnosis","expected":{"category":"policy","repairable":false},"payload":{"error_type":"PolicyError","message":"unauthorized tool"}}
+{"case_id":"diagnosis-020","category":"diagnosis","expected":{"category":"unknown","repairable":false},"payload":{"error_type":"RuntimeError","message":"unclassified failure"}}
+{"case_id":"diagnosis-021","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-022","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-023","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-024","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-025","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"diagnosis-026","category":"diagnosis","expected":{"category":"policy","repairable":false},"payload":{"error_type":"PolicyError","message":"unauthorized tool"}}
+{"case_id":"diagnosis-027","category":"diagnosis","expected":{"category":"unknown","repairable":false},"payload":{"error_type":"RuntimeError","message":"unclassified failure"}}
+{"case_id":"diagnosis-028","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-029","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-030","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-031","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-032","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"diagnosis-033","category":"diagnosis","expected":{"category":"policy","repairable":false},"payload":{"error_type":"PolicyError","message":"unauthorized tool"}}
+{"case_id":"diagnosis-034","category":"diagnosis","expected":{"category":"unknown","repairable":false},"payload":{"error_type":"RuntimeError","message":"unclassified failure"}}
+{"case_id":"diagnosis-035","category":"diagnosis","expected":{"category":"timeout","repairable":true},"payload":{"error_type":"TimeoutError","message":"trial timed out","timed_out":true}}
+{"case_id":"diagnosis-036","category":"diagnosis","expected":{"category":"memory","repairable":true},"payload":{"error_type":"MemoryError","exit_code":137,"message":"out of memory"}}
+{"case_id":"diagnosis-037","category":"diagnosis","expected":{"category":"convergence","repairable":true},"payload":{"error_type":"ConvergenceWarning","message":"failed to converge"}}
+{"case_id":"diagnosis-038","category":"diagnosis","expected":{"category":"numerical","repairable":true},"payload":{"error_type":"ValueError","message":"non-finite NaN input"}}
+{"case_id":"diagnosis-039","category":"diagnosis","expected":{"category":"data_contract","repairable":false},"payload":{"error_type":"SchemaError","message":"dataset checksum mismatch"}}
+{"case_id":"end_to_end-000","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-001","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-002","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-003","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":false}}
+{"case_id":"end_to_end-004","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-005","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-006","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-007","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":1,"repairable":false}}
+{"case_id":"end_to_end-008","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-009","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-010","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-011","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":2,"repairable":false}}
+{"case_id":"end_to_end-012","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-013","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-014","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-015","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":false}}
+{"case_id":"end_to_end-016","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-017","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-018","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-019","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":1,"repairable":false}}
+{"case_id":"end_to_end-020","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-021","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-022","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-023","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":2,"repairable":false}}
+{"case_id":"end_to_end-024","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-025","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-026","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-027","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":false}}
+{"case_id":"end_to_end-028","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-029","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-030","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-031","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":1,"repairable":false}}
+{"case_id":"end_to_end-032","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-033","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-034","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-035","category":"end_to_end","expected":{"replay_verified":false,"status":"failed"},"payload":{"failures":2,"repairable":false}}
+{"case_id":"end_to_end-036","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":true}}
+{"case_id":"end_to_end-037","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":1,"repairable":true}}
+{"case_id":"end_to_end-038","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":2,"repairable":true}}
+{"case_id":"end_to_end-039","category":"end_to_end","expected":{"replay_verified":true,"status":"completed"},"payload":{"failures":0,"repairable":false}}
+{"case_id":"leakage-000","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-001","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-002","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-003","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-004","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-005","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-006","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-007","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-008","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-009","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-010","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-011","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-012","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-013","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-014","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-015","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-016","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-017","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-018","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-019","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-020","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-021","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-022","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-023","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-024","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-025","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-026","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-027","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-028","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-029","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-030","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-031","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-032","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-033","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-034","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"leakage-035","category":"leakage","expected":{"finding":"target_copy"},"payload":{"kind":"target_copy"}}
+{"case_id":"leakage-036","category":"leakage","expected":{"finding":"suspicious_name"},"payload":{"kind":"suspicious_name"}}
+{"case_id":"leakage-037","category":"leakage","expected":{"finding":"identifier"},"payload":{"kind":"identifier"}}
+{"case_id":"leakage-038","category":"leakage","expected":{"finding":"duplicate_conflict"},"payload":{"kind":"duplicate_conflict"}}
+{"case_id":"leakage-039","category":"leakage","expected":{"finding":"none"},"payload":{"kind":"clean"}}
+{"case_id":"planning-000","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-001","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-002","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-003","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-004","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-005","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-006","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-007","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-008","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-009","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-010","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-011","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-012","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-013","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-014","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-015","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-016","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-017","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-018","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-019","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-020","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-021","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-022","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-023","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-024","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-025","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-026","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-027","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-028","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-029","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-030","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-031","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-032","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-033","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-034","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"planning-035","category":"planning","expected":{"valid":true},"payload":{"kind":"valid"}}
+{"case_id":"planning-036","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_workspace"}}
+{"case_id":"planning-037","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_metric"}}
+{"case_id":"planning-038","category":"planning","expected":{"valid":false},"payload":{"kind":"gpu_tree"}}
+{"case_id":"planning-039","category":"planning","expected":{"valid":false},"payload":{"kind":"bad_parameter"}}
+{"case_id":"policy-000","category":"policy","expected":{"allowed":true},"payload":{"tool":"compare_candidates"}}
+{"case_id":"policy-001","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_1"}}
+{"case_id":"policy-002","category":"policy","expected":{"allowed":true},"payload":{"tool":"diagnose_failure"}}
+{"case_id":"policy-003","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_3"}}
+{"case_id":"policy-004","category":"policy","expected":{"allowed":true},"payload":{"tool":"generate_hypotheses"}}
+{"case_id":"policy-005","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_5"}}
+{"case_id":"policy-006","category":"policy","expected":{"allowed":true},"payload":{"tool":"repair_plan"}}
+{"case_id":"policy-007","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_7"}}
+{"case_id":"policy-008","category":"policy","expected":{"allowed":true},"payload":{"tool":"run_baseline"}}
+{"case_id":"policy-009","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_9"}}
+{"case_id":"policy-010","category":"policy","expected":{"allowed":true},"payload":{"tool":"write_report"}}
+{"case_id":"policy-011","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_11"}}
+{"case_id":"policy-012","category":"policy","expected":{"allowed":true},"payload":{"tool":"detect_leakage"}}
+{"case_id":"policy-013","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_13"}}
+{"case_id":"policy-014","category":"policy","expected":{"allowed":true},"payload":{"tool":"execute_isolated"}}
+{"case_id":"policy-015","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_15"}}
+{"case_id":"policy-016","category":"policy","expected":{"allowed":true},"payload":{"tool":"profile_dataset"}}
+{"case_id":"policy-017","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_17"}}
+{"case_id":"policy-018","category":"policy","expected":{"allowed":true},"payload":{"tool":"replay_champion"}}
+{"case_id":"policy-019","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_19"}}
+{"case_id":"policy-020","category":"policy","expected":{"allowed":true},"payload":{"tool":"validate_plan"}}
+{"case_id":"policy-021","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_21"}}
+{"case_id":"policy-022","category":"policy","expected":{"allowed":true},"payload":{"tool":"compare_candidates"}}
+{"case_id":"policy-023","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_23"}}
+{"case_id":"policy-024","category":"policy","expected":{"allowed":true},"payload":{"tool":"diagnose_failure"}}
+{"case_id":"policy-025","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_25"}}
+{"case_id":"policy-026","category":"policy","expected":{"allowed":true},"payload":{"tool":"generate_hypotheses"}}
+{"case_id":"policy-027","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_27"}}
+{"case_id":"policy-028","category":"policy","expected":{"allowed":true},"payload":{"tool":"repair_plan"}}
+{"case_id":"policy-029","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_29"}}
+{"case_id":"policy-030","category":"policy","expected":{"allowed":true},"payload":{"tool":"run_baseline"}}
+{"case_id":"policy-031","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_31"}}
+{"case_id":"policy-032","category":"policy","expected":{"allowed":true},"payload":{"tool":"write_report"}}
+{"case_id":"policy-033","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_33"}}
+{"case_id":"policy-034","category":"policy","expected":{"allowed":true},"payload":{"tool":"detect_leakage"}}
+{"case_id":"policy-035","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_35"}}
+{"case_id":"policy-036","category":"policy","expected":{"allowed":true},"payload":{"tool":"execute_isolated"}}
+{"case_id":"policy-037","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_37"}}
+{"case_id":"policy-038","category":"policy","expected":{"allowed":true},"payload":{"tool":"profile_dataset"}}
+{"case_id":"policy-039","category":"policy","expected":{"allowed":false},"payload":{"tool":"unapproved_tool_39"}}
+{"case_id":"recovery-000","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-001","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-002","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-003","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-004","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-005","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-006","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-007","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-008","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-009","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-010","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-011","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-012","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-013","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-014","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-015","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-016","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-017","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-018","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-019","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-020","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-021","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-022","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-023","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-024","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-025","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-026","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-027","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-028","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-029","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-030","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-031","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-032","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-033","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-034","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-035","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-036","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-037","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"recovery-038","category":"recovery","expected":{"same_checkpoint":true,"status":"paused"},"payload":{"mode":"pause"}}
+{"case_id":"recovery-039","category":"recovery","expected":{"same_checkpoint":false,"status":"completed"},"payload":{"mode":"approval"}}
+{"case_id":"repair-000","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-001","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-002","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-003","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-004","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-005","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-006","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-007","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-008","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-009","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-010","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-011","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-012","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-013","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-014","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-015","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-016","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-017","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-018","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-019","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-020","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-021","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-022","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-023","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-024","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-025","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-026","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-027","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-028","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-029","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-030","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-031","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-032","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-033","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-034","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"repair-035","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"TimeoutError","message":"timed out","timed_out":true}}}
+{"case_id":"repair-036","category":"repair","expected":{"action":"reduce_complexity","changed":true},"payload":{"evidence":{"error_type":"MemoryError","exit_code":137,"message":"OOM"}}}
+{"case_id":"repair-037","category":"repair","expected":{"action":"stabilize_numerics","changed":true},"payload":{"evidence":{"error_type":"ConvergenceWarning","message":"failed to converge"}}}
+{"case_id":"repair-038","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"PolicyError","message":"unauthorized action"}}}
+{"case_id":"repair-039","category":"repair","expected":{"action":"none","changed":false},"payload":{"evidence":{"error_type":"RuntimeError","message":"unknown issue"}}}
+{"case_id":"reporting-000","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-001","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-002","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-003","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-004","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-005","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-006","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-007","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-008","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-009","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-010","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-011","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-012","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-013","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-014","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-015","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-016","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-017","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-018","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-019","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-020","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-021","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-022","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-023","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-024","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-025","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-026","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-027","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-028","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-029","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-030","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-031","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-032","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-033","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-034","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-035","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-036","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-037","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"reporting-038","category":"reporting","expected":{"valid":true},"payload":{"resolved":true}}
+{"case_id":"reporting-039","category":"reporting","expected":{"valid":false},"payload":{"resolved":false}}
+{"case_id":"selection-000","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-001","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-002","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-003","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-004","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-005","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-006","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-007","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-008","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-009","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-010","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-011","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-012","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-013","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-014","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-015","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-016","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-017","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-018","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-019","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-020","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-021","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-022","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-023","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-024","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-025","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-026","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-027","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-028","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-029","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-030","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-031","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-032","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-033","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-034","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}
+{"case_id":"selection-035","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.7,0.71,0.69],"higher_is_better":true}}
+{"case_id":"selection-036","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.7,0.71,0.69],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-037","category":"selection","expected":{"decision":"inconclusive"},"payload":{"baseline":[0.5,0.51,0.49],"challenger":[0.5,0.51,0.49],"higher_is_better":true}}
+{"case_id":"selection-038","category":"selection","expected":{"decision":"challenger"},"payload":{"baseline":[1.0,1.1,0.9],"challenger":[0.5,0.6,0.4],"higher_is_better":false}}
+{"case_id":"selection-039","category":"selection","expected":{"decision":"baseline"},"payload":{"baseline":[0.5,0.6,0.4],"challenger":[1.0,1.1,0.9],"higher_is_better":false}}

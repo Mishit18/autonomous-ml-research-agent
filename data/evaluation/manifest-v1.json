@@ -1,0 +1,19 @@
+{
+  "case_count": 400,
+  "cases_path": "locked-v1.jsonl",
+  "cases_sha256": "5b8311e2c8de20c21b677e52a2a0a12a021b61be7f8c3b1650fbed4116329d0b",
+  "category_counts": {
+    "budgets": 40,
+    "diagnosis": 40,
+    "end_to_end": 40,
+    "leakage": 40,
+    "planning": 40,
+    "policy": 40,
+    "recovery": 40,
+    "repair": 40,
+    "reporting": 40,
+    "selection": 40
+  },
+  "schema_version": 1,
+  "suite_id": "locked-v1"
+}

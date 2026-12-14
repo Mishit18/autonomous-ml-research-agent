@@ -22,3 +22,7 @@ evidence. Targets cannot be silently lowered.
 Any proposed target change requires benchmark evidence, a committed architecture decision record,
 and explicit owner approval.
 
+The checksum-pinned contract corpus and its execution protocol are documented in
+[`evaluation.md`](evaluation.md). Its existence satisfies the case-count requirement only; the
+individual numeric quality gates require separate scored benchmark evidence.
+

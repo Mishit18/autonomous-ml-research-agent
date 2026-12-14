@@ -32,6 +32,7 @@ from experimentforge.domain.models import (
     ExperimentSpec,
     TaskType,
 )
+from experimentforge.evaluation.suite import evaluate_suite
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import DockerWorkerPolicy, DockerWorkerRunner, WorkerRequest
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
@@ -426,6 +427,19 @@ def compare_runs(
     )
     _write_json(output, comparison.model_dump(mode="json"))
     typer.echo(comparison.model_dump_json(indent=2))
+
+
+@app.command("evaluate-locked")
+def evaluate_locked(
+    manifest: Path = Path("data/evaluation/manifest-v1.json"),
+    output: Path = Path("artifacts/evaluation/locked-v1-summary.json"),
+) -> None:
+    """Execute every checksum-locked release case and persist case-level evidence."""
+    summary = evaluate_suite(manifest)
+    _write_json(output, summary.model_dump(mode="json"))
+    typer.echo(summary.model_dump_json(indent=2, exclude={"results"}))
+    if summary.passed != summary.total:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":
