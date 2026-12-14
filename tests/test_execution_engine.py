@@ -62,9 +62,13 @@ def test_engine_writes_hashed_replay_artifacts(tmp_path: Path) -> None:
     engine = ExperimentEngine(tmp_path)
     task = loaded_task()
     first = engine.execute(specification("first"), task)
-    second = engine.execute(specification("second"), task)
+    replay = engine.replay("first", "replay", task, max_splits=1)
     assert first.status == "completed"
-    assert first.mean_score == second.mean_score
+    assert replay.agreement is True
+    assert replay.max_absolute_delta == 0.0
+    assert replay.fold_count == 1
+    assert replay.replay_experiment_id != replay.source_experiment_id
+    assert (tmp_path / "replay" / "replay.json").is_file()
     assert (tmp_path / "first" / "run.json").is_file()
     assert {artifact.path for artifact in first.artifacts} == {
         "spec.json",
@@ -86,6 +90,15 @@ def test_engine_rejects_reused_workspace_and_dataset_mismatch(tmp_path: Path) ->
     )
     with pytest.raises(ExecutionPolicyError, match="sha256"):
         engine.execute(bad, task)
+
+
+def test_replay_rejects_tampered_source_artifact(tmp_path: Path) -> None:
+    engine = ExperimentEngine(tmp_path)
+    task = loaded_task()
+    engine.execute(specification("source"), task, max_splits=1)
+    (tmp_path / "source" / "result.json").write_text('{"tampered":true}\n')
+    with pytest.raises(ExecutionPolicyError, match="digest mismatch"):
+        engine.replay("source", "replay", task, max_splits=1)
 
 
 def test_engine_executes_bounded_mlp(tmp_path: Path) -> None:

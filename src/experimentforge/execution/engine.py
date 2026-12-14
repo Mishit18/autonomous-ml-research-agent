@@ -12,6 +12,7 @@ from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict
 from threadpoolctl import threadpool_limits
@@ -47,8 +48,25 @@ class RunRecord(BaseModel):
     mean_score: float
     std_score: float
     fold_count: int
+    max_splits: int | None = None
     tracking_run_id: str | None = None
     artifacts: tuple[ArtifactRecord, ...]
+
+
+class ReplayRecord(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: int = 1
+    source_workspace: str
+    replay_workspace: str
+    source_experiment_id: str
+    replay_experiment_id: str
+    metric: str
+    fold_count: int
+    tolerance: float
+    max_absolute_delta: float
+    agreement: bool
+    verified_source_artifacts: tuple[ArtifactRecord, ...]
 
 
 def _canonical_json(payload: object) -> bytes:
@@ -197,10 +215,77 @@ class ExperimentEngine:
             mean_score=result.mean_score,
             std_score=result.std_score,
             fold_count=len(result.fold_results),
+            max_splits=max_splits,
             artifacts=artifacts,
         )
         if self.tracker is not None:
             tracking_run_id = self.tracker.log_completed(spec, record, workspace, parent_run_id)
             record = record.model_copy(update={"tracking_run_id": tracking_run_id})
         _atomic_write(workspace / "run.json", _canonical_json(record.model_dump(mode="json")))
+        return record
+
+    def replay(
+        self,
+        source_workspace: str,
+        replay_workspace: str,
+        task: LoadedTask,
+        *,
+        tolerance: float = 1e-12,
+        max_splits: int | None = None,
+    ) -> ReplayRecord:
+        if tolerance < 0:
+            raise ValueError("replay tolerance cannot be negative")
+        source = (self.workspace_root / source_workspace).resolve()
+        if not source.is_relative_to(self.workspace_root) or not source.is_dir():
+            raise ExecutionPolicyError("source workspace is outside the configured root or missing")
+        run_path = source / "run.json"
+        if not run_path.is_file():
+            raise ExecutionPolicyError("source run manifest is missing")
+        source_run = RunRecord.model_validate_json(run_path.read_text(encoding="utf-8"))
+        for artifact in source_run.artifacts:
+            path = (source / artifact.path).resolve()
+            if not path.is_relative_to(source) or not path.is_file():
+                raise ExecutionPolicyError(f"source artifact is missing or unsafe: {artifact.path}")
+            payload = path.read_bytes()
+            actual_digest = hashlib.sha256(payload).hexdigest()
+            if len(payload) != artifact.bytes or actual_digest != artifact.sha256:
+                raise ExecutionPolicyError(f"source artifact digest mismatch: {artifact.path}")
+        source_spec = ExperimentSpec.model_validate_json(
+            (source / "spec.json").read_text(encoding="utf-8")
+        )
+        replay_spec = source_spec.model_copy(
+            update={"experiment_id": uuid4(), "workspace": replay_workspace}
+        )
+        effective_max_splits = max_splits if max_splits is not None else source_run.max_splits
+        replay_run = self.execute(replay_spec, task, max_splits=effective_max_splits)
+        source_result = json.loads((source / "result.json").read_text(encoding="utf-8"))
+        replay_directory = (self.workspace_root / replay_workspace).resolve()
+        replay_result = json.loads(
+            (replay_directory / "result.json").read_text(encoding="utf-8")
+        )
+        source_folds = source_result["fold_results"]
+        replay_folds = replay_result["fold_results"]
+        source_keys = [(item["repeat"], item["fold"]) for item in source_folds]
+        replay_keys = [(item["repeat"], item["fold"]) for item in replay_folds]
+        if source_keys != replay_keys or not source_keys:
+            raise ExecutionPolicyError("replay fold identities differ from the source run")
+        deltas = [
+            abs(float(source_item["score"]) - float(replay_item["score"]))
+            for source_item, replay_item in zip(source_folds, replay_folds, strict=True)
+        ]
+        record = ReplayRecord(
+            source_workspace=source_workspace,
+            replay_workspace=replay_workspace,
+            source_experiment_id=source_run.experiment_id,
+            replay_experiment_id=replay_run.experiment_id,
+            metric=source_run.metric,
+            fold_count=len(deltas),
+            tolerance=tolerance,
+            max_absolute_delta=max(deltas),
+            agreement=max(deltas) <= tolerance,
+            verified_source_artifacts=source_run.artifacts,
+        )
+        _atomic_write(
+            replay_directory / "replay.json", _canonical_json(record.model_dump(mode="json"))
+        )
         return record

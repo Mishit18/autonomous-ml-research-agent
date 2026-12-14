@@ -367,6 +367,32 @@ def execute_isolated(
         raise typer.Exit(code=outcome.exit_code)
 
 
+@app.command("replay-run")
+def replay_run(
+    task_id: int,
+    source_workspace: str,
+    replay_workspace: str,
+    tolerance: float = typer.Option(1e-12, min=0),
+    max_splits: int | None = typer.Option(None, min=1),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    workspace_root: Path = Path("artifacts/workspaces"),
+) -> None:
+    """Hash-verify and exactly replay a completed experiment specification."""
+    entry = _manifest_entry(_read_manifest(manifest_path), task_id)
+    loaded = load_task(entry, cache)
+    replay = ExperimentEngine(workspace_root).replay(
+        source_workspace,
+        replay_workspace,
+        loaded,
+        tolerance=tolerance,
+        max_splits=max_splits,
+    )
+    typer.echo(replay.model_dump_json(indent=2))
+    if not replay.agreement:
+        raise typer.Exit(code=1)
+
+
 @app.command("optimize-task")
 def optimize_task(
     task_id: int,

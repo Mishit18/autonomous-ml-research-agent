@@ -47,3 +47,14 @@ quality on the 24 OpenML tasks, robustness to every runtime failure, or statisti
 the fixed baseline. Those claims require the locked multi-task benchmark and published confidence
 intervals. Keeping these scopes separate prevents a passing contract test from being presented as a
 broader empirical claim.
+
+## Exact experiment replay
+
+`experimentforge replay-run` accepts an existing workspace and a fresh replay workspace. Before any
+execution it validates the source run manifest, confines every referenced artifact beneath the
+source workspace, and verifies both byte length and SHA-256. It then loads the original typed
+specification, uses the pinned task cache and official splits, executes into a new immutable
+workspace, and compares every `(repeat, fold)` score within the requested tolerance. The resulting
+`replay.json` records source and replay experiment IDs, all verified source artifact digests, fold
+count, tolerance, maximum absolute delta, and the agreement decision. Tampered source evidence and
+fold-identity changes fail closed.

@@ -50,6 +50,11 @@ comparison uses 5,000 paired bootstrap resamples and a practical RMSE threshold 
 - improvement probability: `1.0`;
 - decision: `challenger`.
 
+`studies/airfoil-linear-3fold-replay-v1` is a hash-verified exact replay of that three-fold linear
+reference. The replay verified all four source artifacts, assigned a distinct experiment identity,
+preserved all three official fold identities, and recorded `0.0` maximum absolute score delta at a
+`1e-12` tolerance in `replay.json`.
+
 The local MLflow database is intentionally excluded from Git. It was queried after execution and
 contained one finished study parent, four finished child trials sharing its parent ID, and a separate
 finished linear reference run. Trial artifacts and the statistical comparison are committed here.
