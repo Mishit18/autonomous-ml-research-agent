@@ -56,6 +56,8 @@ class ManifestEntry(BaseModel):
     split_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     rows: int
     features: int
+    cached_total_columns: int | None = None
+    schema_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     missing_percent: float
     symbolic_features: int
     classes: int | None
@@ -314,6 +316,19 @@ def _cache_verified(
     return digest
 
 
+def _arff_schema(path: Path) -> tuple[int, str]:
+    declarations: list[bytes] = []
+    with path.open("rb") as handle:
+        for raw_line in handle:
+            normalized = raw_line.strip()
+            if normalized.lower().startswith(b"@data"):
+                break
+            if normalized.lower().startswith(b"@attribute"):
+                declarations.append(normalized)
+    canonical = b"\n".join(declarations)
+    return len(declarations), hashlib.sha256(canonical).hexdigest()
+
+
 def materialize_manifest(
     selected: Sequence[Candidate],
     cache_root: Path,
@@ -329,11 +344,14 @@ def materialize_manifest(
             candidate.source_md5,
         )
         split_hash = _cache_verified(candidate.split_url, task_root / "splits.arff", bytes_fetcher)
+        cached_columns, schema_hash = _arff_schema(task_root / "dataset.arff")
         entries.append(
             ManifestEntry(
                 **candidate.__dict__,
                 source_sha256=source_hash,
                 split_sha256=split_hash,
+                cached_total_columns=cached_columns,
+                schema_sha256=schema_hash,
                 selection_rank=rank,
             )
         )
@@ -346,6 +364,24 @@ def write_manifest(manifest: DatasetManifest, destination: Path) -> None:
     destination.write_text(content, encoding="utf-8", newline="\n")
 
 
+def enrich_manifest_schema(manifest: DatasetManifest, cache_root: Path) -> DatasetManifest:
+    entries: list[ManifestEntry] = []
+    for entry in manifest.entries:
+        dataset_path = cache_root / entry.suite / str(entry.task_id) / "dataset.arff"
+        if not dataset_path.is_file():
+            raise AcquisitionError(f"cannot derive schema; cache is missing: {dataset_path}")
+        column_count, schema_hash = _arff_schema(dataset_path)
+        entries.append(
+            entry.model_copy(
+                update={
+                    "cached_total_columns": column_count,
+                    "schema_sha256": schema_hash,
+                }
+            )
+        )
+    return manifest.model_copy(update={"entries": tuple(entries)})
+
+
 def validate_locked_manifest(manifest: DatasetManifest, tasks_per_suite: int = 12) -> None:
     expected = {"OpenML-CC18": tasks_per_suite, "OpenML-CTR23": tasks_per_suite}
     actual = {suite: sum(entry.suite == suite for entry in manifest.entries) for suite in expected}
@@ -356,6 +392,13 @@ def validate_locked_manifest(manifest: DatasetManifest, tasks_per_suite: int = 1
         raise AcquisitionError("locked manifest contains duplicate task IDs")
     if any(entry.rows * entry.features > MAX_DATASET_CELLS for entry in manifest.entries):
         raise AcquisitionError("locked manifest violates the compute-feasibility ceiling")
+    if any(
+        entry.cached_total_columns is None
+        or entry.cached_total_columns < 2
+        or entry.schema_sha256 is None
+        for entry in manifest.entries
+    ):
+        raise AcquisitionError("locked manifest lacks independently derived schema evidence")
 
 
 def verify_cached_manifest(manifest: DatasetManifest, cache_root: Path) -> None:

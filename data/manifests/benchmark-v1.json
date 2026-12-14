@@ -1,6 +1,7 @@
 {
   "entries": [
     {
+      "cached_total_columns": 13,
       "classes": 2,
       "dataset_id": 23381,
       "dataset_name": "dresses-sales",
@@ -9,6 +10,7 @@
       "license": "Public",
       "missing_percent": 12.846153846153847,
       "rows": 500,
+      "schema_sha256": "5c2aa63eff48f552e6b3a8bcb204a2dde6b624c08c5754c8d5994818cbbc94b8",
       "selection_rank": 1,
       "source_md5": "996f7aacb2eab289cc1a968e263f5281",
       "source_sha256": "44057bb677eb4a144d01816262fc164f923a46fdda019a026e83e0c44b58ee95",
@@ -23,6 +25,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 618,
       "classes": 26,
       "dataset_id": 300,
       "dataset_name": "isolet",
@@ -31,6 +34,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 7797,
+      "schema_sha256": "b925afb3deb04ebf415022db50915ff31f977cf3de7ab465ae97d5081ce2add1",
       "selection_rank": 2,
       "source_md5": "7c00e71486690813d4a60181bcbca7f6",
       "source_sha256": "b18b12257017ab9fac7015f93cfefaee0291b28c6bcbdc11520c0ac2aa1a9ee2",
@@ -45,6 +49,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 43,
       "classes": 3,
       "dataset_id": 40668,
       "dataset_name": "connect-4",
@@ -53,6 +58,7 @@
       "license": "public",
       "missing_percent": 0.0,
       "rows": 67557,
+      "schema_sha256": "21ee5c03e88353c2112e93f5552b40dc9cf69873fa87b1f807156a71192c7b03",
       "selection_rank": 3,
       "source_md5": "1e84a44f5994bc14039544917cca265e",
       "source_sha256": "430cc660591a281550b4270886776a7c0a7f8047bbdbbcc6ee428f223369e219",
@@ -67,6 +73,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 10,
       "classes": 2,
       "dataset_id": 15,
       "dataset_name": "breast-w",
@@ -75,6 +82,7 @@
       "license": "Public",
       "missing_percent": 0.22889842632331905,
       "rows": 699,
+      "schema_sha256": "b13b705051712d31ec719fc6daa85e18378689eec23800c705527ab0a43bb4f7",
       "selection_rank": 4,
       "source_md5": "88633c065209e7a57323d3d7f2d00546",
       "source_sha256": "cb44e7f62f4a962881147264e5f985eacc13256712e7a4b9d1731ced05f3ee9b",
@@ -89,6 +97,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 1777,
       "classes": 2,
       "dataset_id": 4134,
       "dataset_name": "Bioresponse",
@@ -97,6 +106,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 3751,
+      "schema_sha256": "798328dfcbf100d187b06b807853870aa56904e1b039be0903dc5d8d18093b9a",
       "selection_rank": 5,
       "source_md5": "f34816f743ec2f535dd92b8e5e01bb59",
       "source_sha256": "b8fbe587f40c8f48d1f30003b0b40f085cd32997f7167898228178c5a0919d92",
@@ -111,6 +121,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 22,
       "classes": 2,
       "dataset_id": 23517,
       "dataset_name": "numerai28.6",
@@ -119,6 +130,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 96320,
+      "schema_sha256": "f687fb551bd0a68124307a4bfa57b8dbd4503cdd73288b586a78064bd8c489d9",
       "selection_rank": 6,
       "source_md5": "2a24bac4b82d3455436f6bcc328946a3",
       "source_sha256": "df837470119d913b9291342efe4b19abcb302c80bb86b5e372ededc4591b9d14",
@@ -133,6 +145,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 5,
       "classes": 6,
       "dataset_id": 469,
       "dataset_name": "analcatdata_dmft",
@@ -141,6 +154,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 797,
+      "schema_sha256": "e00c7fc8b77dd2fa0587420ce12f1eb65bd0fa41719f4035f336b96f1ff13e24",
       "selection_rank": 7,
       "source_md5": "ad86226880052117a3e95479cf61faf6",
       "source_sha256": "d1fce1e52ef3e29c3cb8af6fc8215dd2982f829c0bfcd18a8be39269db4df501",
@@ -155,6 +169,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 1559,
       "classes": 2,
       "dataset_id": 40978,
       "dataset_name": "Internet-Advertisements",
@@ -163,6 +178,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 3279,
+      "schema_sha256": "ebd70b622ff90e0b546d256a00227f58a02210fd54c48b33126f3cadaf6d3a9c",
       "selection_rank": 8,
       "source_md5": "4f8829d20c886c86de4bc06c4eeb5cc6",
       "source_sha256": "853b895fb12183ee665de29559d8aab1dc77abcf24602e4c3132b23b035b9a09",
@@ -177,6 +193,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 30,
       "classes": 2,
       "dataset_id": 38,
       "dataset_name": "sick",
@@ -185,6 +202,7 @@
       "license": "Public",
       "missing_percent": 5.358784022622834,
       "rows": 3772,
+      "schema_sha256": "0b7c41f75cb1ed966eb4ef26314a21035b6a5846d226907cf834fc4f4f2cbade",
       "selection_rank": 9,
       "source_md5": "ee5cb4b7f41a5f44b0cd234f675ab492",
       "source_sha256": "85c39615380ca4c05c17a53c3faad9523924958d1e9bc5af0dcbefc6339e7800",
@@ -199,6 +217,7 @@
       "task_type": "binary_classification"
     },
     {
+      "cached_total_columns": 17,
       "classes": 26,
       "dataset_id": 6,
       "dataset_name": "letter",
@@ -207,6 +226,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 20000,
+      "schema_sha256": "580b78f03c769b98ced4de0fd729cae2801f6c934dcdad5736ca84e97e024e41",
       "selection_rank": 10,
       "source_md5": "9d8a79dccd72f429b67b88387e994db8",
       "source_sha256": "a31f2d9ad119a53e182e7371d48981982dbb2b0a5e9f0aa7b73f373857b64e2e",
@@ -221,6 +241,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 65,
       "classes": 10,
       "dataset_id": 28,
       "dataset_name": "optdigits",
@@ -229,6 +250,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 5620,
+      "schema_sha256": "8e4a4d01e7627a7949a638ddd0f31b4a1e6d2a61ec4c500449608bd2c20bec76",
       "selection_rank": 11,
       "source_md5": "d9d357ab8cfb6732853109e472d9cfce",
       "source_sha256": "e86f102c957f41c7022b187766b0f9949a54ae8cedc492de1cc29765f060358a",
@@ -243,6 +265,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 62,
       "classes": 3,
       "dataset_id": 46,
       "dataset_name": "splice",
@@ -251,6 +274,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 3190,
+      "schema_sha256": "1ddaa0e192c023362b1911ad63c3589d90ce7ef9dddeb19b03599627dc465c7e",
       "selection_rank": 12,
       "source_md5": "21a60c8d1b14bbf0f146b4afeda39287",
       "source_sha256": "4b22fd2fc0564f0b5af59a5a40ee0dd77476835ba48b717960d85d095be53036",
@@ -265,6 +289,7 @@
       "task_type": "multiclass_classification"
     },
     {
+      "cached_total_columns": 15,
       "classes": 0,
       "dataset_id": 41021,
       "dataset_name": "Moneyball",
@@ -273,6 +298,7 @@
       "license": "Public",
       "missing_percent": 19.480519480519483,
       "rows": 1232,
+      "schema_sha256": "bd7d98bfa89901f9b1e6661db95fa9fa795cd2f4394b77f16c54b3d78015f13a",
       "selection_rank": 13,
       "source_md5": "02c4e8eebda23a22df68cde0ec53c9de",
       "source_sha256": "1ef7013b57ff2ce89a0b8b25dc643ce7eca4b24d6b93785c2945983b2e8364e2",
@@ -287,6 +313,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 49,
       "classes": 0,
       "dataset_id": 44975,
       "dataset_name": "wave_energy",
@@ -295,6 +322,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 72000,
+      "schema_sha256": "49740cab11543f4052c3dae0cccda0eaab9789940b6389a34f9caff1f4332e80",
       "selection_rank": 14,
       "source_md5": "762a4638b1019db2db361d1c018e3e92",
       "source_sha256": "e16a2d7bb0b8d1594816aa44474cd1a6c4750498afe3ebe29d51fa5744144410",
@@ -309,6 +337,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 6,
       "classes": 0,
       "dataset_id": 44987,
       "dataset_name": "socmob",
@@ -317,6 +346,7 @@
       "license": "Non-commercial scholarly and teaching purposes.",
       "missing_percent": 0.0,
       "rows": 1156,
+      "schema_sha256": "724630f48e1c4b3703bf07828dd6a52e8de5e6de60d48c2716a95c0054582d41",
       "selection_rank": 15,
       "source_md5": "d22f9d79db5ee0bfe8a484d123829981",
       "source_sha256": "299f17112726f2f67e3802ec99a3847930ff4e1c1cc6150736afbcbda406f8ac",
@@ -331,6 +361,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 18,
       "classes": 0,
       "dataset_id": 44994,
       "dataset_name": "cars",
@@ -339,6 +370,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 804,
+      "schema_sha256": "2ceb7d4ca8753c7e460761086c708100e79506a04dff90cf9656ab2e589aa905",
       "selection_rank": 16,
       "source_md5": "5bec24b180a78f93968b13c0f26a7e34",
       "source_sha256": "98a42023fa9701a1266dcea95b0808807f33b1f346d24b5503d89048656ae48c",
@@ -353,6 +385,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 10,
       "classes": 0,
       "dataset_id": 44979,
       "dataset_name": "diamonds",
@@ -361,6 +394,7 @@
       "license": "Public",
       "missing_percent": 0.0,
       "rows": 53940,
+      "schema_sha256": "68d3ae3a52ad5f3dcec41a01f6e2dfcebbf0b31b97ef87e2890e6abb6b51208c",
       "selection_rank": 17,
       "source_md5": "e4c67fdd8852e51246cd03af91003046",
       "source_sha256": "16952a142b73f400d79f0d06c11f1e8ff853cdfe5372cb007ecb682ba1ae0b12",
@@ -375,6 +409,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 118,
       "classes": 0,
       "dataset_id": 44965,
       "dataset_name": "geographical_origin_of_music",
@@ -383,6 +418,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 1059,
+      "schema_sha256": "05e16ccde26161e88a67e09bade7cd8c9216636c86acb5bf9e123b997819c84a",
       "selection_rank": 18,
       "source_md5": "a5a6222b5b79a8a0bb441667766d41b0",
       "source_sha256": "56fda911ab67dbccc093345d5e8e112ee40186899c20a8dc8f29bd15b063adb8",
@@ -397,6 +433,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 33,
       "classes": 0,
       "dataset_id": 44967,
       "dataset_name": "student_performance_por",
@@ -405,6 +442,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 649,
+      "schema_sha256": "634600e9cd4d2c9cb4600ad28e8979be901ec9fb6ff5beb1d1978a926ff8b173",
       "selection_rank": 19,
       "source_md5": "cee70f2a16e9c52694bf0bb77603b4e8",
       "source_sha256": "ab4db935dca19424413e68129cab61609d6340d83194f185bb4e74e2268e4bd6",
@@ -419,6 +457,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 44,
       "classes": 0,
       "dataset_id": 44992,
       "dataset_name": "fps_benchmark",
@@ -427,6 +466,7 @@
       "license": "CC BY",
       "missing_percent": 6.432748538011696,
       "rows": 24624,
+      "schema_sha256": "53d78269c8a386b2777ef92203d8c4fcf716349e09abdc315e2cd43a94002db0",
       "selection_rank": 20,
       "source_md5": "bc77721924c718bf45814def7a5aea6a",
       "source_sha256": "0a4488f0e01971e5a3bf8eaf07848da90b9acc555ddd7278c111ce4150017e38",
@@ -441,6 +481,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 16,
       "classes": 0,
       "dataset_id": 44969,
       "dataset_name": "naval_propulsion_plant",
@@ -449,6 +490,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 11934,
+      "schema_sha256": "18de5f7d96c70f6fe85066e6a1bdd4a703b113267e61eada4859099b9d6f6bbc",
       "selection_rank": 21,
       "source_md5": "27484a3481ad60205656f6b6b191996b",
       "source_sha256": "566a503cb6bcd1166f79346cadef9101a4be46573471b80158a6419fd0deea58",
@@ -463,6 +505,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 9,
       "classes": 0,
       "dataset_id": 44958,
       "dataset_name": "auction_verification",
@@ -471,6 +514,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 2043,
+      "schema_sha256": "c726ecc8f641a8dc88a61b991c2abf6c43d34e9a9247ef726135025d06b88ec2",
       "selection_rank": 22,
       "source_md5": "fee9a1bd5d59943c9a83508a401821c8",
       "source_sha256": "f0dcaf7165b3235a6031395f2068bb7833bfbeb32c263713cf8834bd679a4d97",
@@ -485,6 +529,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 13,
       "classes": 0,
       "dataset_id": 44993,
       "dataset_name": "health_insurance",
@@ -493,6 +538,7 @@
       "license": "GPL (>= 2)",
       "missing_percent": 0.0,
       "rows": 22272,
+      "schema_sha256": "82b740b29c348b174a3d480b2a55288896bc704769052f2dd50d5340d62f3d46",
       "selection_rank": 23,
       "source_md5": "6c3993159d394af13ed909285a3927fa",
       "source_sha256": "f97193f812b47d30dc3ae87cd30fab5c468ef04893e7792933df873340514605",
@@ -507,6 +553,7 @@
       "task_type": "regression"
     },
     {
+      "cached_total_columns": 6,
       "classes": 0,
       "dataset_id": 44957,
       "dataset_name": "airfoil_self_noise",
@@ -515,6 +562,7 @@
       "license": "CC BY 4.0",
       "missing_percent": 0.0,
       "rows": 1503,
+      "schema_sha256": "281025152c09f9b4fd50179921163e1919c8c8717347e92dbd8fa0a2d4ed1c9b",
       "selection_rank": 24,
       "source_md5": "60e512ce65710079292e99a3acc71886",
       "source_sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a",

@@ -8,6 +8,7 @@ from experimentforge.data.openml import (
     DatasetManifest,
     _cache_verified,
     _verified_request,
+    enrich_manifest_schema,
     feasible_candidates,
     fetch_bytes,
     load_candidate,
@@ -277,3 +278,18 @@ def test_cache_verifier_detects_missing_and_changed_files(tmp_path: Path) -> Non
     dataset.unlink()
     with pytest.raises(AcquisitionError, match="missing"):
         verify_cached_manifest(manifest, tmp_path / "cache")
+
+
+def test_schema_enrichment_is_offline_and_evidence_backed(tmp_path: Path) -> None:
+    manifest = materialize_manifest(
+        (candidate(1, 500, 5),),
+        tmp_path / "cache",
+        lambda _url: b"@relation x\n@attribute a numeric\n@attribute y numeric\n@data\n1,2\n",
+    )
+    enriched = enrich_manifest_schema(manifest, tmp_path / "cache")
+    assert enriched.entries[0].cached_total_columns == 2
+    assert enriched.entries[0].schema_sha256 is not None
+    missing = tmp_path / "cache" / "OpenML-CC18" / "1" / "dataset.arff"
+    missing.unlink()
+    with pytest.raises(AcquisitionError, match="cannot derive schema"):
+        enrich_manifest_schema(manifest, tmp_path / "cache")

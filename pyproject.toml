@@ -11,9 +11,14 @@ requires-python = ">=3.11,<3.13"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Mishit Sharma", email = "mishit1811@gmail.com" }]
 dependencies = [
+  "joblib>=1.4,<2",
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
   "pydantic>=2.10,<3",
   "pydantic-settings>=2.7,<3",
   "PyYAML>=6.0.2,<7",
+  "scikit-learn>=1.5,<2",
+  "scipy>=1.13,<2",
   "typer>=0.15,<1",
 ]
 
@@ -50,6 +55,10 @@ select = ["E", "F", "I", "B", "UP", "RUF"]
 python_version = "3.11"
 strict = true
 packages = ["experimentforge"]
+
+[[tool.mypy.overrides]]
+module = ["pandas.*", "scipy.*", "sklearn.*"]
+ignore_missing_imports = true
 
 [tool.coverage.run]
 branch = true

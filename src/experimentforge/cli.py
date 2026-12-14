@@ -1,14 +1,18 @@
 """ExperimentForge command line interface."""
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import typer
 
 from experimentforge.config import Settings
+from experimentforge.data.loader import load_task
 from experimentforge.data.openml import (
     Candidate,
     DatasetManifest,
+    ManifestEntry,
+    enrich_manifest_schema,
     feasible_candidates,
     load_candidate,
     load_suite_candidates,
@@ -20,8 +24,26 @@ from experimentforge.data.openml import (
     write_manifest,
 )
 from experimentforge.domain.models import TaskType
+from experimentforge.research.baselines import run_baseline
+from experimentforge.research.profiling import detect_split_overlap, profile_data
 
 app = typer.Typer(no_args_is_help=True)
+
+
+def _read_manifest(path: Path) -> DatasetManifest:
+    return DatasetManifest.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def _manifest_entry(manifest: DatasetManifest, task_id: int) -> ManifestEntry:
+    matches = [entry for entry in manifest.entries if entry.task_id == task_id]
+    if len(matches) != 1:
+        raise typer.BadParameter(f"task ID {task_id} does not identify exactly one manifest entry")
+    return matches[0]
+
+
+def _write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 @app.callback()
@@ -76,7 +98,7 @@ def build_manifest(
 @app.command("validate-manifest")
 def validate_manifest(path: Path = Path("data/manifests/benchmark-v1.json")) -> None:
     """Validate a committed benchmark manifest against its schema."""
-    manifest = DatasetManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = _read_manifest(path)
     validate_locked_manifest(manifest)
     typer.echo(f"Valid manifest: {len(manifest.entries)} tasks")
 
@@ -86,10 +108,74 @@ def verify_cache(
     path: Path = Path("data/manifests/benchmark-v1.json"), cache: Path = Path("data/cache")
 ) -> None:
     """Recompute all cached dataset and split digests from the locked manifest."""
-    manifest = DatasetManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = _read_manifest(path)
     validate_locked_manifest(manifest)
     verify_cached_manifest(manifest, cache)
     typer.echo(f"Verified cache for {len(manifest.entries)} tasks")
+
+
+@app.command("pin-cached-schemas")
+def pin_cached_schemas(
+    path: Path = Path("data/manifests/benchmark-v1.json"), cache: Path = Path("data/cache")
+) -> None:
+    """Derive and pin ARFF schema evidence without contacting OpenML."""
+    manifest = enrich_manifest_schema(_read_manifest(path), cache)
+    write_manifest(manifest, path)
+    validate_locked_manifest(manifest)
+    typer.echo(f"Pinned cached schemas for {len(manifest.entries)} tasks")
+
+
+@app.command("profile-task")
+def profile_task(
+    task_id: int,
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    output: Path | None = None,
+) -> None:
+    """Profile one pinned task and emit evidence-backed leakage findings."""
+    manifest = _read_manifest(manifest_path)
+    loaded = load_task(_manifest_entry(manifest, task_id), cache)
+    profile = profile_data(loaded.features, loaded.target, loaded.entry.task_type)
+    overlaps = [
+        finding.model_dump(mode="json")
+        for split in loaded.splits
+        if (
+            finding := detect_split_overlap(
+                loaded.features, split.train_indices, split.test_indices
+            )
+        )
+        is not None
+    ]
+    destination = output or Path(f"artifacts/profiles/task-{task_id}.json")
+    _write_json(
+        destination,
+        {
+            "task_id": task_id,
+            "profile": profile.model_dump(mode="json"),
+            "split_overlap_findings": overlaps,
+        },
+    )
+    typer.echo(f"Wrote profile to {destination}")
+
+
+@app.command("run-baseline")
+def baseline_task(
+    task_id: int,
+    family: str = typer.Option("dummy", help="dummy or linear"),
+    max_splits: int | None = typer.Option(None, min=1),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    output: Path | None = None,
+) -> None:
+    """Run a deterministic baseline on official OpenML partitions."""
+    if family not in {"dummy", "linear"}:
+        raise typer.BadParameter("family must be dummy or linear")
+    manifest = _read_manifest(manifest_path)
+    loaded = load_task(_manifest_entry(manifest, task_id), cache)
+    result = run_baseline(loaded, family, max_splits=max_splits)  # type: ignore[arg-type]
+    destination = output or Path(f"artifacts/baselines/task-{task_id}-{family}.json")
+    _write_json(destination, asdict(result))
+    typer.echo(f"Wrote baseline result to {destination}")
 
 
 if __name__ == "__main__":

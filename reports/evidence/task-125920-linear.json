@@ -1,0 +1,19 @@
+{
+  "fold_results": [
+    {
+      "fit_seconds": 0.03665790000013658,
+      "fold": 0,
+      "predict_seconds": 0.010584599999674538,
+      "repeat": 0,
+      "score": 0.6223316912972086,
+      "test_rows": 50,
+      "train_rows": 450
+    }
+  ],
+  "higher_is_better": true,
+  "mean_score": 0.6223316912972086,
+  "metric": "roc_auc",
+  "model_family": "linear",
+  "std_score": 0.0,
+  "task_id": 125920
+}

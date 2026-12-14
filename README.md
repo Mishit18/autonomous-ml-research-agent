@@ -12,7 +12,8 @@ runtime target. Hosted providers are optional, disabled by default, and capped a
 
 ## Current status
 
-The foundation and locked dataset layer are implemented. The committed benchmark manifest pins 24
+The foundation, locked dataset layer, profiling/leakage checks, and deterministic baseline engine
+are implemented. The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this
 repository. The public `v1.0.0` release remains governed by the acceptance contract in
@@ -29,6 +30,8 @@ ruff check .
 mypy
 experimentforge validate-config
 experimentforge validate-manifest
+experimentforge profile-task 125920
+experimentforge run-baseline 125920 --family linear --max-splits 1
 ```
 
 All required CI tests run without API keys, Ollama, a GPU, or network access.

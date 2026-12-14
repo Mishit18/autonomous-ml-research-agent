@@ -13,6 +13,16 @@ ExperimentForge separates its control plane from experiment execution.
 The LLM may propose hypotheses and plans. It never computes authoritative metrics, approves its own
 policy exceptions, constructs shell commands, or writes outside the approved workspace.
 
+## Deterministic research layer
+
+- Cached ARFF files are validated against pinned file and schema digests.
+- OpenML train/test row IDs are loaded directly; partitions must be complete, disjoint, and nonempty.
+- Profiling records missingness, cardinality, constants, duplicates, target-copy evidence,
+  identifier-like fields, conflicting duplicate labels, and feature overlap across partitions.
+- Imputation, scaling, and categorical encoding are fitted inside the scikit-learn pipeline on each
+  training partition, never globally before splitting.
+- Dummy and linear baselines establish reproducible reference scores before agent-driven search.
+
 ## Trust boundaries
 
 - Dataset acquisition is the only routine component allowed to access OpenML.

@@ -1,0 +1,50 @@
+{
+  "profile": {
+    "categorical_features": 11,
+    "constant_features": [],
+    "duplicate_feature_rows": 1,
+    "duplicate_rows": 0,
+    "features": 12,
+    "findings": [
+      {
+        "column": null,
+        "evidence": {
+          "conflicting_feature_groups": 1
+        },
+        "kind": "duplicate_conflict",
+        "severity": "critical"
+      }
+    ],
+    "high_cardinality_features": [],
+    "missing_cells": 835,
+    "missing_percent": 13.916666666666666,
+    "numeric_features": 1,
+    "rows": 500,
+    "target_distribution": {
+      "1": 290,
+      "2": 210
+    },
+    "target_missing": 0,
+    "target_summary": {},
+    "target_unique": 2
+  },
+  "split_overlap_findings": [
+    {
+      "column": null,
+      "evidence": {
+        "overlapping_feature_hashes": 1
+      },
+      "kind": "split_overlap",
+      "severity": "critical"
+    },
+    {
+      "column": null,
+      "evidence": {
+        "overlapping_feature_hashes": 1
+      },
+      "kind": "split_overlap",
+      "severity": "critical"
+    }
+  ],
+  "task_id": 125920
+}
