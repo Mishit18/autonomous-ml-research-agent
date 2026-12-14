@@ -21,7 +21,9 @@ def client(tmp_path: Path) -> TestClient:
 
 def test_health_and_campaign_lifecycle_with_sse(tmp_path: Path) -> None:
     api = client(tmp_path)
-    assert api.get("/health").json()["status"] == "ok"
+    health = api.get("/health", headers={"x-trace-id": "test-trace"})
+    assert health.json()["status"] == "ok"
+    assert health.headers["x-trace-id"] == "test-trace"
     created = api.post(
         "/campaigns",
         json={
@@ -134,3 +136,15 @@ def test_api_main_uses_configured_container_binding(monkeypatch: object) -> None
     run.assert_called_once_with(
         "experimentforge.api:app", host="0.0.0.0", port=9000, reload=False
     )
+
+
+def test_metrics_use_route_templates_and_trace_ids_are_bounded(tmp_path: Path) -> None:
+    api = client(tmp_path)
+    missing = "00000000-0000-0000-0000-000000000001"
+    response = api.get(f"/campaigns/{missing}", headers={"x-trace-id": "x" * 129})
+    assert response.status_code == 404
+    assert response.headers["x-trace-id"] != "x" * 129
+    metrics = api.get("/metrics").text
+    assert 'route="/campaigns/{campaign_id}"' in metrics
+    assert missing not in metrics
+    assert "experimentforge_http_request_duration_seconds" in metrics

@@ -33,6 +33,7 @@ separate network-disabled execution boundary and publish no port.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Readiness check |
+| `GET` | `/metrics` | Prometheus control-plane request and latency metrics |
 | `POST` | `/campaigns` | Validate, start, and checkpoint a bounded campaign |
 | `GET` | `/campaigns/{id}` | Read the durable campaign snapshot |
 | `POST` | `/campaigns/{id}/resume` | Resume a paused campaign, optionally recording approval |
@@ -45,6 +46,11 @@ separate network-disabled execution boundary and publish no port.
 Request bodies reject unknown fields. Campaign identifiers are typed UUIDs. Artifact paths are
 resolved beneath the configured artifact root and reject absolute paths and traversal. The API
 never executes an arbitrary command or accepts arbitrary code.
+
+Every response carries an `X-Trace-ID`. A caller-supplied value is preserved when it is non-empty
+and no longer than 128 characters; otherwise the API creates a UUID. Prometheus labels use route
+templates rather than concrete campaign or artifact identifiers, preventing unbounded metric
+cardinality. Metrics stay on the API port, so observability does not add an exposed service.
 
 The event endpoint currently replays all persisted audit records followed by the current status.
 This makes disconnect/reconnect deterministic and allows clients to use the audit sequence as an

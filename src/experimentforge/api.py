@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Iterator
+import time
+from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 
 from experimentforge.agent.graph import CampaignGraph
@@ -77,10 +79,55 @@ def _safe_artifact(root: Path, relative: str) -> Path:
 def create_app(settings: ApiSettings | None = None) -> FastAPI:
     configured = settings or ApiSettings()
     app = FastAPI(title="ExperimentForge API", version="0.1.0")
+    registry = CollectorRegistry()
+    requests = Counter(
+        "experimentforge_http_requests_total",
+        "HTTP requests handled by the control plane.",
+        ("method", "route", "status"),
+        registry=registry,
+    )
+    latency = Histogram(
+        "experimentforge_http_request_duration_seconds",
+        "Control-plane HTTP request latency.",
+        ("method", "route"),
+        registry=registry,
+    )
+    in_progress = Gauge(
+        "experimentforge_http_requests_in_progress",
+        "Control-plane HTTP requests currently executing.",
+        registry=registry,
+    )
+
+    @app.middleware("http")
+    async def observe_request(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        started = time.perf_counter()
+        in_progress.inc()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            trace_id = request.headers.get("x-trace-id", "")
+            if not trace_id or len(trace_id) > 128:
+                trace_id = str(uuid4())
+            response.headers["x-trace-id"] = trace_id
+            return response
+        finally:
+            route = request.scope.get("route")
+            route_label = getattr(route, "path", "unmatched")
+            requests.labels(request.method, route_label, str(status)).inc()
+            latency.labels(request.method, route_label).observe(time.perf_counter() - started)
+            in_progress.dec()
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "experimentforge"}
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics() -> Response:
+        return Response(generate_latest(registry), media_type="text/plain; version=0.0.4")
 
     @app.post("/campaigns", response_model=CampaignState, status_code=201)
     def create_campaign(request: CampaignCreate) -> CampaignState:
