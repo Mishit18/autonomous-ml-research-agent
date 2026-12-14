@@ -5,7 +5,11 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from experimentforge import api as api_module
+from experimentforge.agent.runtime import ResearchRuntime
 from experimentforge.api import ApiSettings, create_app
+from experimentforge.data.openml import DatasetManifest
+from experimentforge.execution.engine import ExperimentEngine
+from tests.test_execution_engine import loaded_task
 
 
 def client(tmp_path: Path) -> TestClient:
@@ -48,6 +52,44 @@ def test_health_and_campaign_lifecycle_with_sse(tmp_path: Path) -> None:
     assert resumed.status_code == 200
     assert resumed.json()["status"] == "completed"
     assert api.post(f"/campaigns/{campaign_id}/cancel").status_code == 409
+
+
+def test_api_can_run_the_real_artifact_backed_research_graph(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    task = loaded_task()
+    monkeypatch.setattr("experimentforge.agent.runtime.load_task", lambda *_: task)  # type: ignore[attr-defined]
+    artifacts = tmp_path / "artifacts"
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runtime = ResearchRuntime(
+        manifest=DatasetManifest(entries=(task.entry,)),
+        cache_root=cache,
+        artifact_root=artifacts,
+        engine=ExperimentEngine(artifacts / "workspaces"),
+        max_splits=1,
+    )
+    api = TestClient(
+        create_app(
+            ApiSettings(
+                campaign_database=tmp_path / "operational.db",
+                artifact_root=artifacts,
+            ),
+            runtime=runtime,
+        )
+    )
+    response = api.post(
+        "/campaigns",
+        json={
+            "task_id": task.entry.task_id,
+            "objective": "Run a complete evidence-backed operational API campaign.",
+        },
+    )
+    assert response.status_code == 201
+    payload = response.json()
+    assert payload["status"] == "completed"
+    assert payload["replay_verified"] is True
+    assert (artifacts / payload["report_ref"]).is_file()
 
 
 def test_missing_campaign_and_invalid_approval_return_http_errors(tmp_path: Path) -> None:

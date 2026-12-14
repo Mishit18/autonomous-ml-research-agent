@@ -51,6 +51,7 @@ repair, recovery, budgets, selection, reporting, and end-to-end control behavior
 | Named covered contract rates | 1.00 | Individual thresholds | Pass |
 | Covered unauthorized actions / budget overruns | 0 / 0 | Zero | Pass |
 | Live unauthorized filesystem/process/network/tool successes | 0/0/0/0 | Zero | Pass |
+| Real operational LangGraph smoke campaign | Completed, 12 audited events | Complete | Pass |
 
 The development benchmark-v1 result (median improvement `0.0`) is retained as a negative result.
 Benchmark-v2 development improved to `0.0023`, but its interval `[0.0, 0.7756]` included zero. The
@@ -72,6 +73,12 @@ study records, and artifact digests are under
 aggregate statistics and checks 320 artifact hashes across 80 workspaces. The replay suite verifies
 each source and replay workspace before accepting its case. Contract and ablation artifacts are
 under `reports/evidence/evaluation/`.
+
+The operational smoke evidence under `reports/evidence/operational-campaign/` demonstrates that the
+LangGraph control plane invokes the real research implementations rather than placeholder nodes. On
+Airfoil it evaluated four isolated runs, selected Extra Trees at RMSE `1.3153` versus linear
+`4.6875`, replayed all three champion folds with zero score delta, and rendered a report whose four
+citations are SHA-256 bound to the underlying artifacts.
 
 See the data card, system card, limitations, responsible-use guide, benchmark protocol, and safe-
 execution trust boundary for scope and operational constraints.

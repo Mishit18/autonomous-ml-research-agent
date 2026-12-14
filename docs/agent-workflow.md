@@ -18,9 +18,11 @@ control
 
 ## State and budgets
 
-`CampaignState` is a versioned Pydantic contract. Unknown fields are rejected. It records the task,
+`CampaignState` schema v2 is a versioned Pydantic contract with an explicit v1 checkpoint migration.
+Unknown fields are rejected. It records the task,
 objective, current phase, requested control action, completed nodes, experiment and repair counts,
-approval state, selection/replay outcome, report reference, and a sequence-numbered audit trail.
+approval state, typed candidate specifications, confined artifact references, selection/replay
+outcome, report reference, execution mode, and a sequence-numbered audit trail.
 
 `GraphBudget` caps experiments, repairs, and graph steps. Each execution and repair consumes its
 budget before work is attempted. A limit produces a failed checkpoint and a denied audit event;
@@ -50,6 +52,25 @@ cannot be resumed, paused, or cancelled.
 
 Graph nodes name tools from a closed literal allowlist. Authorization occurs while the graph is
 built and unknown names raise before dispatch. Tool events record node, action, outcome, timestamp,
-sequence, and detail. This graph currently establishes orchestration semantics; subsequent
-milestones connect the deterministic profiling, leakage, experiment, comparison, and reporting
-implementations to these allowlisted nodes.
+sequence, and detail.
+
+Two explicitly tagged modes share the control contract. `semantic` is the deterministic offline
+contract harness used by the 400-case suite. `operational` connects every node to the real artifact-
+backed implementations: pinned task loading, profiling and split-overlap detection, dummy/linear
+baselines, deterministic hypotheses and plan validation, per-candidate isolated execution,
+diagnosis/repair, paired comparison, exact isolated replay, and citation-verified report export.
+Mode mismatch fails before graph invocation, so an operational checkpoint cannot be resumed through
+the semantic harness.
+
+Run a real isolated campaign with:
+
+```powershell
+experimentforge agent-start 361235 `
+  "Improve validation performance with reproducible evidence." `
+  --operational `
+  --worker-image <worker-image-or-immutable-id>
+```
+
+Each candidate is one checkpointed loop iteration. Plan length, experiment count, repair count,
+graph steps, resources, and wall time remain bounded. Artifact-producing operations are idempotent:
+on recovery they verify and reuse an existing immutable run instead of overwriting or duplicating it.

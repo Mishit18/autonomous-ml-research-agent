@@ -15,6 +15,16 @@ def state(**updates: object) -> CampaignState:
     )
 
 
+def test_campaign_state_migrates_v1_checkpoint_payload() -> None:
+    payload = state().model_dump(mode="json")
+    payload["schema_version"] = 1
+    migrated = CampaignState.model_validate(payload)
+    assert migrated.schema_version == 2
+    assert migrated.candidate_specs == []
+    with pytest.raises(ValueError, match="unsupported campaign state schema"):
+        CampaignState.model_validate({**payload, "schema_version": 999})
+
+
 def test_graph_completes_and_audits_allowlisted_workflow(tmp_path: Path) -> None:
     with CampaignGraph(tmp_path / "checkpoints.db") as graph:
         result = graph.start(state())

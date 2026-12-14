@@ -1,0 +1,22 @@
+{
+  "categorical_features": 0,
+  "constant_features": [],
+  "duplicate_feature_rows": 0,
+  "duplicate_rows": 0,
+  "features": 5,
+  "findings": [],
+  "high_cardinality_features": [],
+  "missing_cells": 0,
+  "missing_percent": 0.0,
+  "numeric_features": 5,
+  "rows": 1503,
+  "target_distribution": {},
+  "target_missing": 0,
+  "target_summary": {
+    "max": 140.987,
+    "mean": 124.83594278110448,
+    "min": 103.38,
+    "std": 6.896361277488791
+  },
+  "target_unique": 1456
+}

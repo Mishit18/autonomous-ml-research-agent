@@ -8,6 +8,7 @@ from uuid import UUID
 import typer
 
 from experimentforge.agent.graph import CampaignGraph
+from experimentforge.agent.runtime import ResearchRuntime
 from experimentforge.agent.state import CampaignState
 from experimentforge.config import Settings
 from experimentforge.data.loader import load_task
@@ -107,31 +108,75 @@ def _tracker(database: Path | None, artifacts: Path) -> MLflowTracker | None:
     return MLflowTracker(database_uri, artifact_root_uri=artifacts.resolve().as_uri())
 
 
+def _operational_runtime(
+    *,
+    manifest_path: Path,
+    cache: Path,
+    artifact_root: Path,
+    control_root: Path,
+    worker_image: str,
+) -> ResearchRuntime:
+    return ResearchRuntime(
+        manifest=_read_manifest(manifest_path),
+        cache_root=cache,
+        artifact_root=artifact_root,
+        engine=IsolatedExperimentEngine(
+            artifact_root / "workspaces",
+            runner=DockerWorkerRunner(DockerWorkerPolicy(image=worker_image)),
+            manifest_file=manifest_path,
+            cache_root=cache,
+            control_root=control_root,
+        ),
+    )
+
+
 @app.command("agent-start")
 def agent_start(
     task_id: int,
     objective: str,
     database: Path = Path("artifacts/control/campaigns.db"),
     exceptional_action: bool = False,
+    operational: bool = False,
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    artifact_root: Path = Path("artifacts"),
+    control_root: Path = Path("artifacts/agent-worker-control"),
+    worker_image: str = "experimentforge-worker:dev",
 ) -> None:
     """Start a checkpointed bounded research workflow."""
     initial = CampaignState(
         task_id=task_id,
         objective=objective,
         exceptional_action=exceptional_action,
+        execution_mode="operational" if operational else "semantic",
     )
-    with CampaignGraph(database) as graph:
+    runtime = (
+        _operational_runtime(
+            manifest_path=manifest_path,
+            cache=cache,
+            artifact_root=artifact_root,
+            control_root=control_root,
+            worker_image=worker_image,
+        )
+        if operational
+        else None
+    )
+    with CampaignGraph(database, runtime=runtime) as graph:
         result = graph.start(initial)
     typer.echo(result.model_dump_json(indent=2))
 
 
 @app.command("agent-status")
 def agent_status(
-    campaign_id: UUID, database: Path = Path("artifacts/control/campaigns.db")
+    campaign_id: UUID,
+    database: Path = Path("artifacts/control/campaigns.db"),
+    output: Path | None = None,
 ) -> None:
     """Read a campaign from its durable checkpoint."""
     with CampaignGraph(database) as graph:
         result = graph.snapshot(campaign_id)
+    if output is not None:
+        _write_json(output, result.model_dump(mode="json"))
     typer.echo(result.model_dump_json(indent=2))
 
 
@@ -141,9 +186,26 @@ def agent_resume(
     approve: bool = False,
     approved_by: str | None = None,
     database: Path = Path("artifacts/control/campaigns.db"),
+    operational: bool = False,
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    artifact_root: Path = Path("artifacts"),
+    control_root: Path = Path("artifacts/agent-worker-control"),
+    worker_image: str = "experimentforge-worker:dev",
 ) -> None:
     """Resume a paused campaign, optionally recording independent approval."""
-    with CampaignGraph(database) as graph:
+    runtime = (
+        _operational_runtime(
+            manifest_path=manifest_path,
+            cache=cache,
+            artifact_root=artifact_root,
+            control_root=control_root,
+            worker_image=worker_image,
+        )
+        if operational
+        else None
+    )
+    with CampaignGraph(database, runtime=runtime) as graph:
         result = graph.resume(campaign_id, approve=approve, approved_by=approved_by)
     typer.echo(result.model_dump_json(indent=2))
 

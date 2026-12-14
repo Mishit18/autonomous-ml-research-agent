@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
 from uuid import UUID
 
 from langchain_core.runnables import RunnableConfig, RunnableLambda
@@ -17,12 +17,16 @@ from experimentforge.agent.state import CampaignState, audit_event
 from experimentforge.agent.tools import authorize_tool
 from experimentforge.persistence import migrate_control_database
 
+if TYPE_CHECKING:
+    from experimentforge.agent.runtime import ResearchRuntime
+
 
 class GraphState(TypedDict, total=False):
     schema_version: int
     campaign_id: str
     task_id: int
     objective: str
+    execution_mode: str
     status: str
     phase: str
     requested_action: str
@@ -40,6 +44,18 @@ class GraphState(TypedDict, total=False):
     last_failure_repairable: bool
     experiment_succeeded: bool | None
     champion_selected: bool
+    profile_ref: str | None
+    baseline_refs: list[str]
+    hypotheses_ref: str | None
+    plan_ref: str | None
+    candidate_specs: list[dict[str, object]]
+    next_experiment_index: int
+    experiment_refs: list[str]
+    failure_ref: str | None
+    diagnosis_ref: str | None
+    comparison_ref: str | None
+    champion_workspace: str | None
+    replay_ref: str | None
     replay_verified: bool
     report_ref: str | None
 
@@ -292,7 +308,321 @@ def _terminal(_: GraphState) -> GraphState:
     return {}
 
 
-def build_graph(checkpointer: SqliteSaver) -> CompiledStateGraph[GraphState, Any, Any, Any]:
+def _operational_once(
+    runtime: ResearchRuntime,
+    *,
+    phase: str,
+    tool: str,
+    operation: Callable[[dict[str, Any]], dict[str, Any]],
+) -> Callable[[GraphState], GraphState]:
+    authorize_tool(tool)
+
+    def run(state: GraphState) -> GraphState:
+        if phase in state.get("completed_nodes", []):
+            return {}
+        steps = state.get("graph_steps_used", 0) + 1
+        if steps > state["budget"]["max_graph_steps"]:
+            return {
+                "status": "failed",
+                "phase": "graph_budget_exhausted",
+                "audit_events": _event(
+                    state, phase, tool, "denied", "graph step budget exhausted"
+                ),
+            }
+        try:
+            update = operation(cast(dict[str, Any], state))
+        except Exception as error:
+            return {
+                "status": "failed",
+                "phase": f"{phase}_failed",
+                "graph_steps_used": steps,
+                "audit_events": _event(
+                    state, phase, tool, "denied", f"{type(error).__name__}: {error}"
+                ),
+            }
+        return cast(
+            GraphState,
+            {
+                **update,
+                "status": "running",
+                "phase": phase,
+                "graph_steps_used": steps,
+                "completed_nodes": [*state.get("completed_nodes", []), phase],
+                "audit_events": _event(
+                    state, phase, tool, "completed", "artifact-backed operation completed"
+                ),
+            },
+        )
+
+    return run
+
+
+def _operational_execute(runtime: ResearchRuntime) -> Callable[[GraphState], GraphState]:
+    authorize_tool("execute_isolated")
+
+    def run(state: GraphState) -> GraphState:
+        steps = state.get("graph_steps_used", 0) + 1
+        if steps > state["budget"]["max_graph_steps"]:
+            return {
+                "status": "failed",
+                "phase": "graph_budget_exhausted",
+                "audit_events": _event(
+                    state, "execute", "execute_isolated", "denied", "graph budget exhausted"
+                ),
+            }
+        try:
+            update = runtime.execute_one(cast(dict[str, Any], state))
+        except Exception as error:
+            return {
+                "status": "failed",
+                "phase": "execute_failed",
+                "graph_steps_used": steps,
+                "audit_events": _event(
+                    state,
+                    "execute",
+                    "execute_isolated",
+                    "denied",
+                    f"{type(error).__name__}: {error}",
+                ),
+            }
+        complete = int(update.get("next_experiment_index", 0)) >= len(
+            state.get("candidate_specs", [])
+        )
+        completed = list(state.get("completed_nodes", []))
+        if complete and bool(update.get("experiment_succeeded")) and "execute" not in completed:
+            completed.append("execute")
+        detail = (
+            "candidate experiment completed"
+            if update.get("experiment_succeeded")
+            else "candidate experiment failed with preserved evidence"
+        )
+        return cast(
+            GraphState,
+            {
+                **update,
+                "status": "running",
+                "phase": "execute",
+                "graph_steps_used": steps,
+                "completed_nodes": completed,
+                "audit_events": _event(
+                    state, "execute", "execute_isolated", "completed", detail
+                ),
+            },
+        )
+
+    return run
+
+
+def _operational_execute_route(
+    state: GraphState,
+) -> Literal["execute", "compare", "diagnose", "failed"]:
+    if state.get("status") == "failed":
+        return "failed"
+    if not state.get("experiment_succeeded"):
+        return "diagnose"
+    if state.get("next_experiment_index", 0) < len(state.get("candidate_specs", [])):
+        return "execute"
+    return "compare"
+
+
+def _operational_continue_route(state: GraphState) -> Literal["continue", "failed"]:
+    return "failed" if state.get("status") == "failed" else "continue"
+
+
+def _operational_repeatable(
+    *,
+    phase: str,
+    tool: str,
+    operation: Callable[[dict[str, Any]], dict[str, Any]],
+) -> Callable[[GraphState], GraphState]:
+    authorize_tool(tool)
+
+    def run(state: GraphState) -> GraphState:
+        steps = state.get("graph_steps_used", 0) + 1
+        if steps > state["budget"]["max_graph_steps"]:
+            return {
+                "status": "failed",
+                "phase": "graph_budget_exhausted",
+                "audit_events": _event(
+                    state, phase, tool, "denied", "graph step budget exhausted"
+                ),
+            }
+        try:
+            update = operation(cast(dict[str, Any], state))
+        except Exception as error:
+            return {
+                "status": "failed",
+                "phase": f"{phase}_failed",
+                "graph_steps_used": steps,
+                "audit_events": _event(
+                    state, phase, tool, "denied", f"{type(error).__name__}: {error}"
+                ),
+            }
+        return cast(
+            GraphState,
+            {
+                **update,
+                "status": "running",
+                "phase": phase,
+                "graph_steps_used": steps,
+                "audit_events": _event(
+                    state, phase, tool, "completed", "bounded recovery operation completed"
+                ),
+            },
+        )
+
+    return run
+
+
+def build_operational_graph(
+    checkpointer: SqliteSaver, runtime: ResearchRuntime
+) -> CompiledStateGraph[GraphState, Any, Any, Any]:
+    graph = StateGraph[GraphState, None, GraphState, GraphState](GraphState)
+    graph.add_node("control", _control)
+    graph.add_node(
+        "profile",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="profile", tool="profile_dataset", operation=runtime.profile
+            )
+        ),
+    )
+    graph.add_node(
+        "leakage",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="leakage", tool="detect_leakage", operation=runtime.leakage
+            )
+        ),
+    )
+    graph.add_node(
+        "baseline",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="baseline", tool="run_baseline", operation=runtime.baselines
+            )
+        ),
+    )
+    graph.add_node(
+        "hypothesize",
+        RunnableLambda(
+            _operational_once(
+                runtime,
+                phase="hypothesize",
+                tool="generate_hypotheses",
+                operation=runtime.hypothesize,
+            )
+        ),
+    )
+    graph.add_node(
+        "plan",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="plan", tool="validate_plan", operation=runtime.plan
+            )
+        ),
+    )
+    graph.add_node("policy", _policy)
+    graph.add_node("execute", RunnableLambda(_operational_execute(runtime)))
+    graph.add_node(
+        "diagnose",
+        RunnableLambda(
+            _operational_repeatable(
+                phase="diagnose", tool="diagnose_failure", operation=runtime.diagnose
+            )
+        ),
+    )
+    graph.add_node(
+        "repair",
+        RunnableLambda(
+            _operational_repeatable(
+                phase="repair", tool="repair_plan", operation=runtime.repair
+            )
+        ),
+    )
+    graph.add_node(
+        "compare",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="compare", tool="compare_candidates", operation=runtime.compare
+            )
+        ),
+    )
+    graph.add_node(
+        "verify",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="verify", tool="replay_champion", operation=runtime.verify
+            )
+        ),
+    )
+    graph.add_node(
+        "report",
+        RunnableLambda(
+            _operational_once(
+                runtime, phase="report", tool="write_report", operation=runtime.report
+            )
+        ),
+    )
+    graph.add_node("complete", _complete)
+    graph.add_node("paused", RunnableLambda(_terminal))
+    graph.add_node("cancelled", RunnableLambda(_terminal))
+    graph.add_node("failed", RunnableLambda(_terminal))
+    graph.add_edge(START, "control")
+    graph.add_conditional_edges(
+        "control", _control_route, {"continue": "profile", "pause": "paused", "cancel": "cancelled"}
+    )
+    graph.add_conditional_edges(
+        "profile", _operational_continue_route, {"continue": "leakage", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "leakage", _operational_continue_route, {"continue": "baseline", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "baseline", _operational_continue_route, {"continue": "hypothesize", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "hypothesize", _operational_continue_route, {"continue": "plan", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "plan", _operational_continue_route, {"continue": "policy", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "policy", _policy_route, {"execute": "execute", "pause": "paused", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "execute",
+        _operational_execute_route,
+        {
+            "execute": "execute",
+            "compare": "compare",
+            "diagnose": "diagnose",
+            "failed": "failed",
+        },
+    )
+    graph.add_edge("diagnose", "repair")
+    graph.add_conditional_edges(
+        "repair", _repair_route, {"execute": "execute", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "compare", _operational_continue_route, {"continue": "verify", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "verify", _operational_continue_route, {"continue": "report", "failed": "failed"}
+    )
+    graph.add_conditional_edges(
+        "report", _operational_continue_route, {"continue": "complete", "failed": "failed"}
+    )
+    for terminal in ("complete", "paused", "cancelled", "failed"):
+        graph.add_edge(terminal, END)
+    return graph.compile(checkpointer=checkpointer, name="experimentforge-operational-agent")
+
+
+def build_graph(
+    checkpointer: SqliteSaver, runtime: ResearchRuntime | None = None
+) -> CompiledStateGraph[GraphState, Any, Any, Any]:
+    if runtime is not None:
+        return build_operational_graph(checkpointer, runtime)
     graph = StateGraph[GraphState, None, GraphState, GraphState](GraphState)
     graph.add_node("control", _control)
     graph.add_node("profile", RunnableLambda(_node("profile_dataset", "profile")))
@@ -345,19 +675,25 @@ def build_graph(checkpointer: SqliteSaver) -> CompiledStateGraph[GraphState, Any
 class CampaignGraph:
     """Owns a durable SQLite checkpointer and validated control methods."""
 
-    def __init__(self, database: Path) -> None:
+    def __init__(self, database: Path, runtime: ResearchRuntime | None = None) -> None:
         database.parent.mkdir(parents=True, exist_ok=True)
         self._connection = sqlite3.connect(database, check_same_thread=False)
         migrate_control_database(self._connection)
         self._checkpointer = SqliteSaver(self._connection)
         self._checkpointer.setup()
-        self.graph = build_graph(self._checkpointer)
+        self.graph = build_graph(self._checkpointer, runtime)
+        self._runtime_enabled = runtime is not None
 
     @staticmethod
     def _config(campaign_id: UUID | str) -> RunnableConfig:
         return {"configurable": {"thread_id": str(campaign_id)}}
 
     def start(self, state: CampaignState) -> CampaignState:
+        expected = "operational" if self._runtime_enabled else "semantic"
+        if state.execution_mode != expected:
+            raise ValueError(
+                f"campaign execution mode {state.execution_mode} requires the {expected} graph"
+            )
         output = self.graph.invoke(
             cast(GraphState, state.graph_payload()), self._config(state.campaign_id)
         )

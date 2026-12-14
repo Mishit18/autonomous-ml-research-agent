@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from experimentforge.domain.models import ExperimentSpec
 
 
 class GraphBudget(BaseModel):
@@ -33,10 +35,11 @@ class CampaignState(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     campaign_id: UUID = Field(default_factory=uuid4)
     task_id: Annotated[int, Field(gt=0)]
     objective: Annotated[str, Field(min_length=10, max_length=500)]
+    execution_mode: Literal["semantic", "operational"] = "semantic"
     status: Literal[
         "created", "running", "paused", "cancelled", "failed", "completed"
     ] = "created"
@@ -56,8 +59,34 @@ class CampaignState(BaseModel):
     last_failure_repairable: bool = True
     experiment_succeeded: bool | None = None
     champion_selected: bool = False
+    profile_ref: str | None = None
+    baseline_refs: list[str] = Field(default_factory=list)
+    hypotheses_ref: str | None = None
+    plan_ref: str | None = None
+    candidate_specs: list[ExperimentSpec] = Field(default_factory=list)
+    next_experiment_index: int = 0
+    experiment_refs: list[str] = Field(default_factory=list)
+    failure_ref: str | None = None
+    diagnosis_ref: str | None = None
+    comparison_ref: str | None = None
+    champion_workspace: str | None = None
+    replay_ref: str | None = None
     replay_verified: bool = False
     report_ref: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_payload(cls, payload: Any) -> Any:
+        """Upgrade persisted v1 checkpoints without changing their prior semantics."""
+        if not isinstance(payload, dict):
+            return payload
+        migrated = dict(payload)
+        version = migrated.get("schema_version", 1)
+        if version == 1:
+            migrated["schema_version"] = 2
+        elif version != 2:
+            raise ValueError(f"unsupported campaign state schema version: {version}")
+        return migrated
 
     def graph_payload(self) -> dict[str, object]:
         return self.model_dump(mode="json")

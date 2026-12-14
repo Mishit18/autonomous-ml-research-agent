@@ -47,6 +47,12 @@ Request bodies reject unknown fields. Campaign identifiers are typed UUIDs. Arti
 resolved beneath the configured artifact root and reject absolute paths and traversal. The API
 never executes an arbitrary command or accepts arbitrary code.
 
+`create_app(..., runtime=ResearchRuntime(...))` enables the complete operational graph through the
+same HTTP contract. Without an injected runtime the API uses the explicitly tagged deterministic
+semantic harness, which is appropriate for offline UI/CI demonstrations but is not presented as a
+real model-fitting campaign. Operational CLI start/resume requires `--operational` and reconstructs
+the isolated runtime from manifest, cache, artifact-root, control-root, and worker-image options.
+
 Every response carries an `X-Trace-ID`. A caller-supplied value is preserved when it is non-empty
 and no longer than 128 characters; otherwise the API creates a UUID. Prometheus labels use route
 templates rather than concrete campaign or artifact identifiers, preventing unbounded metric

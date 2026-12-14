@@ -1,0 +1,107 @@
+{
+  "experiments": [
+    {
+      "exceptional_reason": null,
+      "hypothesis_id": "H01",
+      "max_splits": 3,
+      "optimization_trials": 0,
+      "spec": {
+        "categorical_encoder": "one_hot",
+        "categorical_imputer": "most_frequent",
+        "dataset": {
+          "dataset_id": 44957,
+          "dataset_version": 8,
+          "sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a",
+          "suite": "OpenML-CTR23",
+          "target": "sound_pressure",
+          "task_id": 361235,
+          "task_type": "regression"
+        },
+        "experiment_id": "443d0ef3-e30f-4eb5-834e-55ad0f732693",
+        "model_family": "hist_gradient_boosting",
+        "model_parameters": {
+          "l2_regularization": 0.0,
+          "learning_rate": 0.1,
+          "max_iter": 200,
+          "max_leaf_nodes": 31
+        },
+        "numeric_imputer": "median",
+        "primary_metric": "rmse",
+        "resources": {
+          "cpu_cores": 4,
+          "memory_gb": 8,
+          "timeout_seconds": 3600
+        },
+        "scale_numeric": false,
+        "seed": 42,
+        "use_gpu": false,
+        "workspace": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-01-hist_gradient_boosting"
+      }
+    },
+    {
+      "exceptional_reason": null,
+      "hypothesis_id": "H02",
+      "max_splits": 3,
+      "optimization_trials": 0,
+      "spec": {
+        "categorical_encoder": "one_hot",
+        "categorical_imputer": "most_frequent",
+        "dataset": {
+          "dataset_id": 44957,
+          "dataset_version": 8,
+          "sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a",
+          "suite": "OpenML-CTR23",
+          "target": "sound_pressure",
+          "task_id": 361235,
+          "task_type": "regression"
+        },
+        "experiment_id": "1244f969-1475-4fa2-a294-3c7478391080",
+        "model_family": "extra_trees",
+        "model_parameters": {
+          "max_depth": 20,
+          "max_features": 1.0,
+          "min_samples_leaf": 1,
+          "n_estimators": 200
+        },
+        "numeric_imputer": "median",
+        "primary_metric": "rmse",
+        "resources": {
+          "cpu_cores": 4,
+          "memory_gb": 8,
+          "timeout_seconds": 3600
+        },
+        "scale_numeric": false,
+        "seed": 42,
+        "use_gpu": false,
+        "workspace": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-02-extra_trees"
+      }
+    }
+  ],
+  "hypotheses": [
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:feature-types",
+        "baseline:linear"
+      ],
+      "expected_direction": "improve",
+      "hypothesis_id": "H01",
+      "priority": 5,
+      "rationale": "The measured data has 5 numeric and 0 categorical predictors; a bounded nonlinear learner tests whether interactions add reproducible signal.",
+      "statement": "Nonlinear boosted trees will capture interactions missed by the linear baseline."
+    },
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:rows-features",
+        "baseline:dummy"
+      ],
+      "expected_direction": "inconclusive",
+      "hypothesis_id": "H02",
+      "priority": 4,
+      "rationale": "Extra Trees supplies a structurally different variance-reduction challenger and uses bounded depth, estimators, and single-worker fitting.",
+      "statement": "Randomized tree ensembles will provide a robust nonlinear comparison."
+    }
+  ],
+  "schema_version": 1
+}

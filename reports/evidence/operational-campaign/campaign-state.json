@@ -1,0 +1,221 @@
+{
+  "approval_granted": false,
+  "approval_granted_by": null,
+  "approval_required": false,
+  "audit_events": [
+    {
+      "action": "profile_dataset",
+      "detail": "artifact-backed operation completed",
+      "node": "profile",
+      "outcome": "completed",
+      "sequence": 1,
+      "timestamp": "2026-12-14T12:24:12.138027Z"
+    },
+    {
+      "action": "detect_leakage",
+      "detail": "artifact-backed operation completed",
+      "node": "leakage",
+      "outcome": "completed",
+      "sequence": 2,
+      "timestamp": "2026-12-14T12:24:12.233638Z"
+    },
+    {
+      "action": "run_baseline",
+      "detail": "artifact-backed operation completed",
+      "node": "baseline",
+      "outcome": "completed",
+      "sequence": 3,
+      "timestamp": "2026-12-14T12:24:17.794027Z"
+    },
+    {
+      "action": "generate_hypotheses",
+      "detail": "artifact-backed operation completed",
+      "node": "hypothesize",
+      "outcome": "completed",
+      "sequence": 4,
+      "timestamp": "2026-12-14T12:24:17.891241Z"
+    },
+    {
+      "action": "validate_plan",
+      "detail": "artifact-backed operation completed",
+      "node": "plan",
+      "outcome": "completed",
+      "sequence": 5,
+      "timestamp": "2026-12-14T12:24:17.988679Z"
+    },
+    {
+      "action": "validate_plan",
+      "detail": "plan approved by policy",
+      "node": "policy",
+      "outcome": "completed",
+      "sequence": 6,
+      "timestamp": "2026-12-14T12:24:17.988679Z"
+    },
+    {
+      "action": "execute_isolated",
+      "detail": "candidate experiment completed",
+      "node": "execute",
+      "outcome": "completed",
+      "sequence": 7,
+      "timestamp": "2026-12-14T12:24:20.981832Z"
+    },
+    {
+      "action": "execute_isolated",
+      "detail": "candidate experiment completed",
+      "node": "execute",
+      "outcome": "completed",
+      "sequence": 8,
+      "timestamp": "2026-12-14T12:24:24.201230Z"
+    },
+    {
+      "action": "compare_candidates",
+      "detail": "artifact-backed operation completed",
+      "node": "compare",
+      "outcome": "completed",
+      "sequence": 9,
+      "timestamp": "2026-12-14T12:24:24.212317Z"
+    },
+    {
+      "action": "replay_champion",
+      "detail": "artifact-backed operation completed",
+      "node": "verify",
+      "outcome": "completed",
+      "sequence": 10,
+      "timestamp": "2026-12-14T12:24:27.509698Z"
+    },
+    {
+      "action": "write_report",
+      "detail": "artifact-backed operation completed",
+      "node": "report",
+      "outcome": "completed",
+      "sequence": 11,
+      "timestamp": "2026-12-14T12:24:27.541460Z"
+    },
+    {
+      "action": "campaign",
+      "detail": "all graph gates completed",
+      "node": "complete",
+      "outcome": "completed",
+      "sequence": 12,
+      "timestamp": "2026-12-14T12:24:27.541460Z"
+    }
+  ],
+  "baseline_refs": [
+    "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/baseline-dummy/result.json",
+    "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/baseline-linear/result.json"
+  ],
+  "budget": {
+    "max_experiments": 30,
+    "max_graph_steps": 50,
+    "max_repairs": 2
+  },
+  "campaign_id": "5efbb549-592a-4e1d-99ff-92e1fd772127",
+  "candidate_specs": [
+    {
+      "categorical_encoder": "one_hot",
+      "categorical_imputer": "most_frequent",
+      "dataset": {
+        "dataset_id": 44957,
+        "dataset_version": 8,
+        "sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a",
+        "suite": "OpenML-CTR23",
+        "target": "sound_pressure",
+        "task_id": 361235,
+        "task_type": "regression"
+      },
+      "experiment_id": "443d0ef3-e30f-4eb5-834e-55ad0f732693",
+      "model_family": "hist_gradient_boosting",
+      "model_parameters": {
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "max_iter": 200,
+        "max_leaf_nodes": 31
+      },
+      "numeric_imputer": "median",
+      "primary_metric": "rmse",
+      "resources": {
+        "cpu_cores": 4,
+        "memory_gb": 8,
+        "timeout_seconds": 3600
+      },
+      "scale_numeric": false,
+      "seed": 42,
+      "use_gpu": false,
+      "workspace": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-01-hist_gradient_boosting"
+    },
+    {
+      "categorical_encoder": "one_hot",
+      "categorical_imputer": "most_frequent",
+      "dataset": {
+        "dataset_id": 44957,
+        "dataset_version": 8,
+        "sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a",
+        "suite": "OpenML-CTR23",
+        "target": "sound_pressure",
+        "task_id": 361235,
+        "task_type": "regression"
+      },
+      "experiment_id": "1244f969-1475-4fa2-a294-3c7478391080",
+      "model_family": "extra_trees",
+      "model_parameters": {
+        "max_depth": 20,
+        "max_features": 1.0,
+        "min_samples_leaf": 1,
+        "n_estimators": 200
+      },
+      "numeric_imputer": "median",
+      "primary_metric": "rmse",
+      "resources": {
+        "cpu_cores": 4,
+        "memory_gb": 8,
+        "timeout_seconds": 3600
+      },
+      "scale_numeric": false,
+      "seed": 42,
+      "use_gpu": false,
+      "workspace": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-02-extra_trees"
+    }
+  ],
+  "champion_selected": true,
+  "champion_workspace": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-02-extra_trees",
+  "comparison_ref": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/comparison.json",
+  "completed_nodes": [
+    "profile",
+    "leakage",
+    "baseline",
+    "hypothesize",
+    "plan",
+    "policy",
+    "execute",
+    "compare",
+    "verify",
+    "report"
+  ],
+  "diagnosis_ref": null,
+  "exceptional_action": false,
+  "execution_mode": "operational",
+  "experiment_refs": [
+    "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-01-hist_gradient_boosting/result.json",
+    "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/candidate-02-extra_trees/result.json"
+  ],
+  "experiment_succeeded": true,
+  "experiments_used": 4,
+  "failure_ref": null,
+  "graph_steps_used": 11,
+  "hypotheses_ref": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/hypotheses.json",
+  "injected_failures_remaining": 0,
+  "last_failure_repairable": true,
+  "next_experiment_index": 2,
+  "objective": "Improve Airfoil regression performance with bounded reproducible experiments.",
+  "phase": "completed",
+  "plan_ref": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/plan.json",
+  "profile_ref": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/leakage-profile.json",
+  "repairs_used": 0,
+  "replay_ref": "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/replay-champion/replay.json",
+  "replay_verified": true,
+  "report_ref": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/report/report.md",
+  "requested_action": "continue",
+  "schema_version": 2,
+  "status": "completed",
+  "task_id": 361235
+}

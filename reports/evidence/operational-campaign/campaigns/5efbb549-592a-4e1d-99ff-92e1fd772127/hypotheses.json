@@ -1,0 +1,28 @@
+{
+  "hypotheses": [
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:feature-types",
+        "baseline:linear"
+      ],
+      "expected_direction": "improve",
+      "hypothesis_id": "H01",
+      "priority": 5,
+      "rationale": "The measured data has 5 numeric and 0 categorical predictors; a bounded nonlinear learner tests whether interactions add reproducible signal.",
+      "statement": "Nonlinear boosted trees will capture interactions missed by the linear baseline."
+    },
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:rows-features",
+        "baseline:dummy"
+      ],
+      "expected_direction": "inconclusive",
+      "hypothesis_id": "H02",
+      "priority": 4,
+      "rationale": "Extra Trees supplies a structurally different variance-reduction challenger and uses bounded depth, estimators, and single-worker fitting.",
+      "statement": "Randomized tree ensembles will provide a robust nonlinear comparison."
+    }
+  ]
+}

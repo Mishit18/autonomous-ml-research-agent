@@ -17,6 +17,7 @@ from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, gene
 from pydantic import BaseModel, ConfigDict, Field
 
 from experimentforge.agent.graph import CampaignGraph
+from experimentforge.agent.runtime import ResearchRuntime
 from experimentforge.agent.state import CampaignState, GraphBudget
 from experimentforge.research.comparison import (
     ComparisonResult,
@@ -76,7 +77,9 @@ def _safe_artifact(root: Path, relative: str) -> Path:
     return path
 
 
-def create_app(settings: ApiSettings | None = None) -> FastAPI:
+def create_app(
+    settings: ApiSettings | None = None, *, runtime: ResearchRuntime | None = None
+) -> FastAPI:
     configured = settings or ApiSettings()
     app = FastAPI(title="ExperimentForge API", version="0.1.0")
     registry = CollectorRegistry()
@@ -136,14 +139,15 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
             objective=request.objective,
             budget=request.budget,
             exceptional_action=request.exceptional_action,
+            execution_mode="operational" if runtime is not None else "semantic",
         )
-        with CampaignGraph(configured.campaign_database) as graph:
+        with CampaignGraph(configured.campaign_database, runtime=runtime) as graph:
             return graph.start(initial)
 
     @app.get("/campaigns/{campaign_id}", response_model=CampaignState)
     def campaign_status(campaign_id: UUID) -> CampaignState:
         try:
-            with CampaignGraph(configured.campaign_database) as graph:
+            with CampaignGraph(configured.campaign_database, runtime=runtime) as graph:
                 return graph.snapshot(campaign_id)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
@@ -154,7 +158,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         request: ResumeRequest,
     ) -> CampaignState:
         try:
-            with CampaignGraph(configured.campaign_database) as graph:
+            with CampaignGraph(configured.campaign_database, runtime=runtime) as graph:
                 return graph.resume(
                     campaign_id, approve=request.approve, approved_by=request.approved_by
                 )
@@ -166,7 +170,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
     @app.post("/campaigns/{campaign_id}/cancel", response_model=CampaignState)
     def cancel_campaign(campaign_id: UUID) -> CampaignState:
         try:
-            with CampaignGraph(configured.campaign_database) as graph:
+            with CampaignGraph(configured.campaign_database, runtime=runtime) as graph:
                 return graph.cancel(campaign_id)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
@@ -176,7 +180,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
     @app.get("/campaigns/{campaign_id}/events")
     def campaign_events(campaign_id: UUID) -> StreamingResponse:
         try:
-            with CampaignGraph(configured.campaign_database) as graph:
+            with CampaignGraph(configured.campaign_database, runtime=runtime) as graph:
                 state = graph.snapshot(campaign_id)
         except KeyError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error

@@ -65,6 +65,11 @@ allowlisted bounded repairs are documented in
 Reports and model cards use hash-verified claim-level citations and non-overwritable JSON/Markdown
 bundles as described in [`reporting.md`](reporting.md).
 
+The operational graph stores no live dataframe, estimator, provider, or worker object in a
+checkpoint. State contains typed experiment specifications and safe artifact-relative references;
+runtime services are reconstructed from pinned configuration after restart. The semantic contract
+graph remains separately mode-tagged for deterministic policy evaluation.
+
 ## Optimization and experiment tracking
 
 Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed

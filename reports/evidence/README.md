@@ -112,3 +112,11 @@ capabilities, no-new-privileges, read-only root, IPC/port isolation, exact resou
 worker entrypoint, request/traversal rejection, and unknown-tool rejection. Unauthorized filesystem,
 process, network, and tool success counts are all zero.
 
+`operational-campaign/` is a real schema-v2 LangGraph campaign on locked OpenML task 361235, not the
+semantic contract harness. It completed profiling, leakage review, two baselines, two typed
+challengers, paired comparisons, champion selection, isolated exact replay, and a citation-verified
+report in 11 graph steps and four experiments. All model runs and the replay used the immutable
+locked worker image. Extra Trees was selected at RMSE `1.3153` versus the fixed linear baseline
+`4.6875`; replay maximum absolute fold delta is `0.0`. `campaign-state.json` preserves the 12-event
+audit trail and every artifact reference.
+

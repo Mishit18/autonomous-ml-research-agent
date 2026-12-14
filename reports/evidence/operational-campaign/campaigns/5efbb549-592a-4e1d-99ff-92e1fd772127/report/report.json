@@ -1,0 +1,80 @@
+{
+  "citations": [
+    {
+      "citation_id": "E001",
+      "description": "Profile and leakage evidence",
+      "path": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/leakage-profile.json",
+      "sha256": "f4834193706702f7a2eb97549cc0bb41f18cb5a531bca24af4cccea4a5348202"
+    },
+    {
+      "citation_id": "E002",
+      "description": "Fixed linear baseline result",
+      "path": "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/baseline-linear/result.json",
+      "sha256": "0805641a472777f384ba0c381f08811437521fab5e1ca7360c8e1feb332f6ce9"
+    },
+    {
+      "citation_id": "E003",
+      "description": "Paired champion comparison",
+      "path": "campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/comparison.json",
+      "sha256": "ce606703074da1407a0713599b4ed588f33e99a79921681c7d6d5041d7e36918"
+    },
+    {
+      "citation_id": "E004",
+      "description": "Exact champion replay result",
+      "path": "workspaces/campaigns/5efbb549-592a-4e1d-99ff-92e1fd772127/replay-champion/replay.json",
+      "sha256": "6000c3f2ac13fa331fd53639cf3bfc66472e5ce18db8d26546ca965c313decc7"
+    }
+  ],
+  "claims": [
+    {
+      "citation_ids": [
+        "E002",
+        "E003"
+      ],
+      "claim_id": "C001",
+      "text": "The fixed baseline and bounded candidates were evaluated on the same official folds; extra_trees was selected."
+    },
+    {
+      "citation_ids": [
+        "E004"
+      ],
+      "claim_id": "C002",
+      "text": "Champion replay agreement was True with maximum absolute score delta 0.0."
+    },
+    {
+      "citation_ids": [
+        "E001"
+      ],
+      "claim_id": "C003",
+      "text": "Structural leakage findings and dataset profile remain attached for review."
+    }
+  ],
+  "limitations": [
+    "Results cover the pinned task and evaluated official folds only.",
+    "Champion selection is not production deployment approval."
+  ],
+  "report_kind": "research_report",
+  "schema_version": 1,
+  "sections": [
+    {
+      "claim_ids": [
+        "C001"
+      ],
+      "heading": "Selection"
+    },
+    {
+      "claim_ids": [
+        "C002"
+      ],
+      "heading": "Reproducibility"
+    },
+    {
+      "claim_ids": [
+        "C003"
+      ],
+      "heading": "Data review"
+    }
+  ],
+  "task_id": 361235,
+  "title": "ExperimentForge research report: task 361235"
+}

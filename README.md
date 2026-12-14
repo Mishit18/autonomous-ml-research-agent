@@ -18,6 +18,10 @@ experiment compiler, bounded Optuna search, MLflow-compatible tracking, statisti
 bounded PyTorch MLP, isolated Docker workers, and the durable LangGraph control state machine are
 implemented. Typed hypothesis/plan validation, deterministic bounded diagnosis/repair,
 evidence-backed report export, and FastAPI/Streamlit operator interfaces are also implemented.
+The schema-v2 operational LangGraph now invokes those real implementations through typed,
+artifact-backed nodes; the deterministic semantic graph remains separately tagged for offline
+contract evaluation. A committed isolated OpenML campaign demonstrates the complete profile-to-
+report path with exact champion replay.
 The committed benchmark manifest pins 24
 OpenML tasks (12 CC18 classification and 12 CTR23 regression), their official split files, metadata,
 licenses, and SHA-256 digests. Raw datasets are cached locally and are never redistributed by this
