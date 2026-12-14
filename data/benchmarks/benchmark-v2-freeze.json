@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "freeze_id": "benchmark-v2-locked-release-candidate-1",
+  "frozen_at": "2026-12-14T16:35:00+05:30",
+  "source_commit": "00050573e39e6bb80a9ac04e04c0fbc9590e16b8",
+  "protocol_id": "benchmark-v2",
+  "protocol_sha256": "dfed504cfe22de0d4c597b611816625081b1f589027295c0803f614db9aa4a0c",
+  "manifest_path": "data/manifests/benchmark-v1.json",
+  "manifest_sha256": "777de328df7fb77faaabd07ab7a8acab38800d2bba09b651b4284eb4b0294ab5",
+  "worker": {
+    "image_id": "sha256:bc30b4828b71ce56a904a88fb8acfeed4728189ecd8f0b3d03f3670fae647011",
+    "dockerfile_path": "docker/worker.Dockerfile",
+    "dockerfile_sha256": "352246706d2d0a7c24554c525aae19e49c3ec7c8fc5ddc79e63ca3b3ff21517e",
+    "runtime_lock_path": "docker/worker-requirements.lock",
+    "runtime_lock_sha256": "62651ad59cbf53b1b8901438ea8b0ac7cd8e44184def254cf32de9c0d0d6e1ff",
+    "locked_packages_excluding_project_and_torch": 112,
+    "pip_version": "26.3.1",
+    "torch_version": "2.5.1+cpu",
+    "package_lock_differences": 0
+  },
+  "smoke_validation": {
+    "task_id": 15,
+    "model_family": "linear",
+    "official_folds": 1,
+    "metric": "roc_auc",
+    "score": 0.9963768115942029,
+    "status": "completed",
+    "artifact_hashes_verified": true
+  },
+  "locked_partition_opened": false
+}

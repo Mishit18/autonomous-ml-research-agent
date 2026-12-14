@@ -318,6 +318,9 @@ def test_locked_benchmark_forces_isolated_engine(
         return summary
 
     monkeypatch.setattr("experimentforge.cli.BenchmarkRunner.run", run)
+    monkeypatch.setattr(
+        "experimentforge.cli.validate_benchmark_freeze", lambda *_args, **_kwargs: None
+    )
     result = CliRunner().invoke(
         app,
         [

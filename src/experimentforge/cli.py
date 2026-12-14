@@ -47,7 +47,11 @@ from experimentforge.execution.sandbox import (
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
-from experimentforge.research.benchmark import BenchmarkProtocol, BenchmarkRunner
+from experimentforge.research.benchmark import (
+    BenchmarkProtocol,
+    BenchmarkRunner,
+    validate_benchmark_freeze,
+)
 from experimentforge.research.comparison import compare_results, result_from_mapping
 from experimentforge.research.profiling import detect_split_overlap, profile_data
 from experimentforge.tracking.mlflow import MLflowTracker
@@ -477,6 +481,7 @@ def benchmark_run(
     isolated: bool = typer.Option(False, help="Run every experiment in the bounded Docker worker"),
     worker_image: str = typer.Option("experimentforge-worker:dev"),
     control_root: Path = Path("artifacts/benchmark-worker-control"),
+    freeze_path: Path = Path("data/benchmarks/benchmark-v2-freeze.json"),
 ) -> None:
     """Run or resume the fixed sequential multi-task benchmark protocol."""
     if partition not in {"development", "locked"}:
@@ -490,6 +495,14 @@ def benchmark_run(
     benchmark_output = output_root / protocol.protocol_id / partition
     engine = None
     if partition == "locked" or isolated:
+        if partition == "locked":
+            validate_benchmark_freeze(
+                freeze_path,
+                protocol=protocol,
+                manifest_path=manifest_path,
+                worker_image=worker_image,
+                repository_root=Path.cwd(),
+            )
         engine = IsolatedExperimentEngine(
             benchmark_output / "workspaces",
             runner=DockerWorkerRunner(

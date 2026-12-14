@@ -55,6 +55,84 @@ class BenchmarkProtocol(BaseModel):
         return hashlib.sha256(payload).hexdigest()
 
 
+class FrozenWorker(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    image_id: str = Field(pattern=r"^sha256:[a-f0-9]{64}$")
+    dockerfile_path: str
+    dockerfile_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    runtime_lock_path: str
+    runtime_lock_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    locked_packages_excluding_project_and_torch: int
+    pip_version: str
+    torch_version: str
+    package_lock_differences: int
+
+
+class FrozenSmokeValidation(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    task_id: int
+    model_family: str
+    official_folds: int
+    metric: str
+    score: float
+    status: Literal["completed"]
+    artifact_hashes_verified: Literal[True]
+
+
+class BenchmarkFreeze(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal[1]
+    freeze_id: str
+    frozen_at: str
+    source_commit: str = Field(pattern=r"^[a-f0-9]{40}$")
+    protocol_id: str
+    protocol_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    manifest_path: str
+    manifest_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    worker: FrozenWorker
+    smoke_validation: FrozenSmokeValidation
+    locked_partition_opened: Literal[False]
+
+
+def validate_benchmark_freeze(
+    freeze_path: Path,
+    *,
+    protocol: BenchmarkProtocol,
+    manifest_path: Path,
+    worker_image: str,
+    repository_root: Path,
+) -> BenchmarkFreeze:
+    freeze = BenchmarkFreeze.model_validate_json(freeze_path.read_text(encoding="utf-8"))
+    if protocol.partition != "locked":
+        raise ValueError("benchmark freeze validation is only valid for the locked partition")
+    if freeze.protocol_id != protocol.protocol_id or freeze.protocol_sha256 != protocol.sha256:
+        raise ValueError("active benchmark protocol differs from the frozen protocol")
+    if worker_image != freeze.worker.image_id:
+        raise ValueError("active worker image differs from the frozen image ID")
+    checks = (
+        (manifest_path, freeze.manifest_sha256, "manifest"),
+        (
+            repository_root / freeze.worker.dockerfile_path,
+            freeze.worker.dockerfile_sha256,
+            "worker Dockerfile",
+        ),
+        (
+            repository_root / freeze.worker.runtime_lock_path,
+            freeze.worker.runtime_lock_sha256,
+            "worker runtime lock",
+        ),
+    )
+    for path, expected, label in checks:
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"{label} differs from the frozen SHA-256")
+    if freeze.worker.package_lock_differences != 0:
+        raise ValueError("frozen worker environment contains package lock differences")
+    return freeze
+
+
 class CandidateOutcome(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 

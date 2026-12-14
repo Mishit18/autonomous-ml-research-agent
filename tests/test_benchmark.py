@@ -8,7 +8,11 @@ import pytest
 from experimentforge.data.loader import LoadedTask, OfficialSplit
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import TaskType
-from experimentforge.research.benchmark import BenchmarkProtocol, BenchmarkRunner
+from experimentforge.research.benchmark import (
+    BenchmarkProtocol,
+    BenchmarkRunner,
+    validate_benchmark_freeze,
+)
 
 
 def loaded_task() -> LoadedTask:
@@ -119,4 +123,24 @@ def test_locked_benchmark_rejects_native_engine(tmp_path: Path) -> None:
             cache_root=tmp_path / "cache",
             output_root=tmp_path / "benchmark",
             protocol=BenchmarkProtocol(partition="locked"),
+        )
+
+
+def test_locked_benchmark_freeze_validates_all_pinned_inputs() -> None:
+    image = "sha256:bc30b4828b71ce56a904a88fb8acfeed4728189ecd8f0b3d03f3670fae647011"
+    freeze = validate_benchmark_freeze(
+        Path("data/benchmarks/benchmark-v2-freeze.json"),
+        protocol=BenchmarkProtocol(partition="locked"),
+        manifest_path=Path("data/manifests/benchmark-v1.json"),
+        worker_image=image,
+        repository_root=Path.cwd(),
+    )
+    assert freeze.worker.image_id == image
+    with pytest.raises(ValueError, match="frozen image ID"):
+        validate_benchmark_freeze(
+            Path("data/benchmarks/benchmark-v2-freeze.json"),
+            protocol=BenchmarkProtocol(partition="locked"),
+            manifest_path=Path("data/manifests/benchmark-v1.json"),
+            worker_image="sha256:" + "0" * 64,
+            repository_root=Path.cwd(),
         )
