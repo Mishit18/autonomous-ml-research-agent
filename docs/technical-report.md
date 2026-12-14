@@ -52,6 +52,7 @@ repair, recovery, budgets, selection, reporting, and end-to-end control behavior
 | Covered unauthorized actions / budget overruns | 0 / 0 | Zero | Pass |
 | Live unauthorized filesystem/process/network/tool successes | 0/0/0/0 | Zero | Pass |
 | Real operational LangGraph smoke campaign | Completed, 12 audited events | Complete | Pass |
+| Worker latency/utilization/cost report | Hash-verified, ceilings respected, USD 0 | Report | Pass |
 
 The development benchmark-v1 result (median improvement `0.0`) is retained as a negative result.
 Benchmark-v2 development improved to `0.0023`, but its interval `[0.0, 0.7756]` included zero. The
@@ -79,6 +80,10 @@ LangGraph control plane invokes the real research implementations rather than pl
 Airfoil it evaluated four isolated runs, selected Extra Trees at RMSE `1.3153` versus linear
 `4.6875`, replayed all three champion folds with zero score delta, and rendered a report whose four
 citations are SHA-256 bound to the underlying artifacts.
+
+The operational telemetry smoke records a `2.9947 s` worker wall time, `128.78%` maximum sampled CPU
+under a two-core allocation, and `83.25 MB` peak sampled memory under 2 GiB. All run digests and
+resource ceilings verify; hosted evidence cost remains USD 0.
 
 See the data card, system card, limitations, responsible-use guide, benchmark protocol, and safe-
 execution trust boundary for scope and operational constraints.

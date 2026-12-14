@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 from subprocess import CompletedProcess, TimeoutExpired
 from unittest.mock import Mock
@@ -7,6 +8,7 @@ import pytest
 from experimentforge.domain.models import DatasetRef, ExperimentResources, ExperimentSpec, TaskType
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import (
+    ContainerUtilization,
     DockerWorkerPolicy,
     DockerWorkerRunner,
     IsolatedExperimentEngine,
@@ -14,6 +16,8 @@ from experimentforge.execution.sandbox import (
     SandboxPolicyError,
     WorkerOutcome,
     WorkerRequest,
+    _docker_size_bytes,
+    _sample_container_utilization,
     build_docker_command,
 )
 from tests.test_execution_engine import loaded_task, specification
@@ -128,7 +132,7 @@ def test_runner_returns_process_result(tmp_path: Path, monkeypatch: pytest.Monke
     _request_file, manifest, cache, output = paths(tmp_path)
     run = Mock(return_value=CompletedProcess([], 0, "ok", ""))
     monkeypatch.setattr("experimentforge.execution.sandbox.subprocess.run", run)
-    result = DockerWorkerRunner(DockerWorkerPolicy()).run(
+    result = DockerWorkerRunner(DockerWorkerPolicy(), collect_utilization=False).run(
         request(),
         control_root=tmp_path / "control",
         manifest_file=manifest,
@@ -140,11 +144,38 @@ def test_runner_returns_process_result(tmp_path: Path, monkeypatch: pytest.Monke
     assert run.call_args.kwargs["shell"] is False
 
 
+def test_runner_records_peak_live_container_utilization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _request_file, manifest, cache, output = paths(tmp_path)
+
+    def execute(*_args: object, **_kwargs: object) -> CompletedProcess[str]:
+        time.sleep(0.15)
+        return CompletedProcess([], 0, "ok", "")
+
+    monkeypatch.setattr("experimentforge.execution.sandbox.subprocess.run", execute)
+    monkeypatch.setattr(
+        "experimentforge.execution.sandbox._sample_container_utilization",
+        lambda *_args: ContainerUtilization(cpu_percent=125.0, memory_bytes=64 * 1024**2),
+    )
+    result = DockerWorkerRunner(DockerWorkerPolicy()).run(
+        request(),
+        control_root=tmp_path / "control",
+        manifest_file=manifest,
+        cache_root=cache,
+        output_root=output,
+    )
+    assert result.utilization_samples >= 1
+    assert result.max_cpu_percent == 125.0
+    assert result.peak_memory_bytes == 64 * 1024**2
+    assert result.elapsed_seconds >= 0.1
+
+
 def test_runner_kills_timed_out_container(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _request_file, manifest, cache, output = paths(tmp_path)
     run = Mock(side_effect=[TimeoutExpired(["docker"], 10), CompletedProcess([], 0, "", "")])
     monkeypatch.setattr("experimentforge.execution.sandbox.subprocess.run", run)
-    result = DockerWorkerRunner(DockerWorkerPolicy()).run(
+    result = DockerWorkerRunner(DockerWorkerPolicy(), collect_utilization=False).run(
         request(),
         control_root=tmp_path / "control",
         manifest_file=manifest,
@@ -154,6 +185,38 @@ def test_runner_kills_timed_out_container(tmp_path: Path, monkeypatch: pytest.Mo
     assert result.timed_out
     assert result.exit_code == 124
     assert run.call_args_list[1].args[0][1] == "kill"
+
+
+def test_docker_utilization_parser_supports_binary_and_decimal_units(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert _docker_size_bytes("1.5 MiB") == int(1.5 * 1024**2)
+    assert _docker_size_bytes("2 GB") == 2_000_000_000
+    with pytest.raises(ValueError, match="unsupported Docker memory"):
+        _docker_size_bytes("not-a-size")
+    monkeypatch.setattr(
+        "experimentforge.execution.sandbox.subprocess.run",
+        Mock(
+            return_value=CompletedProcess(
+                [],
+                0,
+                '{"CPUPerc":"12.5%","MemUsage":"64MiB / 1GiB"}\n',
+                "",
+            )
+        ),
+    )
+    sample = _sample_container_utilization("docker", "worker")
+    assert sample is not None
+    assert sample.cpu_percent == 12.5
+    assert sample.memory_bytes == 64 * 1024**2
+
+
+def test_docker_utilization_sampling_is_best_effort(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "experimentforge.execution.sandbox.subprocess.run",
+        Mock(return_value=CompletedProcess([], 1, "", "not running")),
+    )
+    assert _sample_container_utilization("docker", "missing") is None
 
 
 def test_isolated_engine_publishes_only_verified_worker_output(tmp_path: Path) -> None:

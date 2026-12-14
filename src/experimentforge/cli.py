@@ -34,6 +34,7 @@ from experimentforge.domain.models import (
     TaskType,
 )
 from experimentforge.evaluation.boundary import evaluate_worker_boundary
+from experimentforge.evaluation.operations import build_operational_metrics_report
 from experimentforge.evaluation.suite import (
     evaluate_contract_gates,
     evaluate_repair_ablation,
@@ -414,6 +415,7 @@ def execute_isolated(
     manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
     cache: Path = Path("data/cache"),
     control_root: Path = Path("artifacts/worker-requests"),
+    outcome_output: Path | None = None,
 ) -> None:
     """Execute one specification inside the network-disabled Docker worker."""
     decoded_parameters = json.loads(parameters)
@@ -441,6 +443,8 @@ def execute_isolated(
         cache_root=cache,
         output_root=output_root,
     )
+    if outcome_output is not None:
+        _write_json(outcome_output, outcome.model_dump(mode="json"))
     typer.echo(outcome.model_dump_json(indent=2))
     if outcome.exit_code != 0:
         raise typer.Exit(code=outcome.exit_code)
@@ -700,6 +704,21 @@ def evaluate_worker_boundary_command(
     _write_json(output, result.model_dump(mode="json"))
     typer.echo(result.model_dump_json(indent=2))
     if not result.passed:
+        raise typer.Exit(code=1)
+
+
+@app.command("report-operations")
+def report_operations(
+    workspace_root: Path,
+    workspace: str,
+    outcome: Path,
+    output: Path = Path("artifacts/evaluation/operations-v1.json"),
+) -> None:
+    """Verify a worker run and report latency, utilization, resources, and hosted cost."""
+    report = build_operational_metrics_report(workspace_root, workspace, outcome)
+    _write_json(output, report.model_dump(mode="json"))
+    typer.echo(report.model_dump_json(indent=2))
+    if not report.passed:
         raise typer.Exit(code=1)
 
 

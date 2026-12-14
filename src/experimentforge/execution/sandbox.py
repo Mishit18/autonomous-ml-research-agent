@@ -6,6 +6,8 @@ import json
 import os
 import re
 import subprocess
+import threading
+import time
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -79,6 +81,73 @@ class WorkerOutcome(BaseModel):
     timed_out: bool
     stdout: str
     stderr: str
+    elapsed_seconds: float = 0.0
+    utilization_samples: int = 0
+    max_cpu_percent: float = 0.0
+    peak_memory_bytes: int = 0
+
+
+class ContainerUtilization(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cpu_percent: float
+    memory_bytes: int
+
+
+def _docker_size_bytes(value: str) -> int:
+    match = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*([KMGTP]?i?B)\s*", value)
+    if match is None:
+        raise ValueError(f"unsupported Docker memory size: {value}")
+    amount = float(match.group(1))
+    unit = match.group(2)
+    powers = {
+        "B": 0,
+        "KB": 1,
+        "KiB": 1,
+        "MB": 2,
+        "MiB": 2,
+        "GB": 3,
+        "GiB": 3,
+        "TB": 4,
+        "TiB": 4,
+        "PB": 5,
+        "PiB": 5,
+    }
+    base = 1024 if "iB" in unit else 1000
+    return int(amount * base ** powers[unit])
+
+
+def _sample_container_utilization(
+    docker_binary: str, container_name: str
+) -> ContainerUtilization | None:
+    """Return one non-blocking best-effort sample; telemetry never controls execution."""
+    try:
+        completed = subprocess.run(
+            [
+                docker_binary,
+                "stats",
+                "--no-stream",
+                "--format",
+                "{{json .}}",
+                container_name,
+            ],
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if completed.returncode != 0 or not completed.stdout.strip():
+            return None
+        payload = json.loads(completed.stdout.strip().splitlines()[-1])
+        cpu = float(str(payload["CPUPerc"]).strip().removesuffix("%"))
+        memory_used = str(payload["MemUsage"]).split("/", maxsplit=1)[0]
+        return ContainerUtilization(
+            cpu_percent=cpu,
+            memory_bytes=_docker_size_bytes(memory_used),
+        )
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError, subprocess.SubprocessError):
+        return None
 
 
 def _absolute_directory(path: Path, *, writable: bool) -> Path:
@@ -171,9 +240,16 @@ def build_docker_command(
 
 
 class DockerWorkerRunner:
-    def __init__(self, policy: DockerWorkerPolicy, docker_binary: str = "docker") -> None:
+    def __init__(
+        self,
+        policy: DockerWorkerPolicy,
+        docker_binary: str = "docker",
+        *,
+        collect_utilization: bool = True,
+    ) -> None:
         self.policy = policy
         self.docker_binary = docker_binary
+        self.collect_utilization = collect_utilization
 
     def run(
         self,
@@ -197,6 +273,24 @@ class DockerWorkerRunner:
             policy=self.policy,
             docker_binary=self.docker_binary,
         )
+        started = time.perf_counter()
+        samples: list[ContainerUtilization] = []
+        stopped = threading.Event()
+
+        def monitor() -> None:
+            while not stopped.is_set():
+                sample = _sample_container_utilization(self.docker_binary, name)
+                if sample is not None:
+                    samples.append(sample)
+                stopped.wait(0.1)
+
+        monitoring = (
+            threading.Thread(target=monitor, name=f"{name}-telemetry", daemon=True)
+            if self.collect_utilization
+            else None
+        )
+        if monitoring is not None:
+            monitoring.start()
         try:
             completed = subprocess.run(
                 command,
@@ -220,13 +314,25 @@ class DockerWorkerRunner:
                 timed_out=True,
                 stdout=str(error.stdout or ""),
                 stderr=str(error.stderr or ""),
+                elapsed_seconds=time.perf_counter() - started,
+                utilization_samples=len(samples),
+                max_cpu_percent=max((item.cpu_percent for item in samples), default=0.0),
+                peak_memory_bytes=max((item.memory_bytes for item in samples), default=0),
             )
+        finally:
+            stopped.set()
+            if monitoring is not None:
+                monitoring.join(timeout=3)
         return WorkerOutcome(
             container_name=name,
             exit_code=completed.returncode,
             timed_out=False,
             stdout=completed.stdout,
             stderr=completed.stderr,
+            elapsed_seconds=time.perf_counter() - started,
+            utilization_samples=len(samples),
+            max_cpu_percent=max((item.cpu_percent for item in samples), default=0.0),
+            peak_memory_bytes=max((item.memory_bytes for item in samples), default=0),
         )
 
 

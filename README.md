@@ -76,6 +76,7 @@ All required CI tests run without API keys, Ollama, a GPU, or network access.
   [limitations](docs/limitations.md)
 - [Responsible use](docs/responsible-use.md) and [safe-execution trust boundary](docs/safe-execution.md)
 - [API](docs/api.md), [operator interfaces](docs/interfaces.md), and [offline demo](docs/demo.md)
+- [Observability and operational reporting](docs/observability.md)
 - [Evidence-backed reporting](docs/reporting.md) and [architecture decisions](docs/adr/)
 - [Technical report](docs/technical-report.md)
 

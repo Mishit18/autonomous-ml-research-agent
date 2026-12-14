@@ -120,3 +120,9 @@ locked worker image. Extra Trees was selected at RMSE `1.3153` versus the fixed 
 `4.6875`; replay maximum absolute fold delta is `0.0`. `campaign-state.json` preserves the 12-event
 audit trail and every artifact reference.
 
+`evaluation/operations-v1.json`, `utilization-smoke-outcome.json`, and `utilization-smoke/` form the
+hash-verified latency/utilization/cost evidence. The immutable worker completed three Airfoil folds
+in `2.9947 s`, sampled maximum CPU `128.78%` under two allocated cores, sampled peak memory
+`83,246,448` bytes under 2 GiB, and used USD `0` hosted cost. The report verifies every run digest
+and confirms all resource ceilings.
+

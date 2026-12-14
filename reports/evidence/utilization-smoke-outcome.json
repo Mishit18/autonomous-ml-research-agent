@@ -1,0 +1,11 @@
+{
+  "container_name": "experimentforge-ae1214e9aa9e4a53ac07a65747880db3",
+  "elapsed_seconds": 2.994703699998354,
+  "exit_code": 0,
+  "max_cpu_percent": 128.78,
+  "peak_memory_bytes": 83246448,
+  "stderr": "/usr/local/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 2] No such file or directory.  joblib will operate in serial mode\n  warnings.warn(\"%s.  joblib will operate in serial mode\" % (e,))\n",
+  "stdout": "{\"schema_version\":1,\"experiment_id\":\"ae1214e9-aa9e-4a53-ac07-a65747880db3\",\"status\":\"completed\",\"task_id\":361235,\"model_family\":\"linear\",\"metric\":\"rmse\",\"mean_score\":4.687489955912394,\"std_score\":0.1843261212474842,\"fold_count\":3,\"max_splits\":3,\"tracking_run_id\":null,\"artifacts\":[{\"path\":\"spec.json\",\"sha256\":\"70165295e98715443b83d1680671432ac832540136b252177b7577e599b1780e\",\"bytes\":623},{\"path\":\"provenance.json\",\"sha256\":\"075e786048f3eb1afa424c2cd7eac7e928f909d7c8483140a428f3a7fd1c07bb\",\"bytes\":536},{\"path\":\"result.json\",\"sha256\":\"f847da7de8f7215ca9ad05bc87344ef3d18dda398f15e009cc34f2e5a2534a8d\",\"bytes\":633},{\"path\":\"state.json\",\"sha256\":\"5bdc4bb3ad85eaa994ae27ea899eaf219ba54b9a9f598282dcc0f2fecc6b7514\",\"bytes\":23}]}\n",
+  "timed_out": false,
+  "utilization_samples": 1
+}
