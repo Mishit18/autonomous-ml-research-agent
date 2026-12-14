@@ -258,6 +258,55 @@ def test_isolated_engine_publishes_only_verified_worker_output(tmp_path: Path) -
     assert (tmp_path / "control/outcomes" / f"{spec.experiment_id}.json").is_file()
 
 
+def test_isolated_engine_tracks_verified_output_and_backfills_after_recovery(
+    tmp_path: Path,
+) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+
+    def run_worker(worker_request: WorkerRequest, **kwargs: object) -> WorkerOutcome:
+        output_root = kwargs["output_root"]
+        assert isinstance(output_root, Path)
+        ExperimentEngine(output_root).execute(
+            worker_request.spec, loaded_task(), max_splits=worker_request.max_splits
+        )
+        return WorkerOutcome(
+            container_name="bounded-worker",
+            exit_code=0,
+            timed_out=False,
+            stdout="ok",
+            stderr="",
+        )
+
+    runner.run.side_effect = run_worker
+    tracker = Mock()
+    tracker.log_completed.return_value = "tracking-run-1"
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+        tracker=tracker,
+    )
+    spec = specification("task/tracked", "linear")
+    record = engine.execute(
+        spec, loaded_task(), max_splits=1, parent_run_id="campaign-parent"
+    )
+    assert record.tracking_run_id == "tracking-run-1"
+    assert tracker.log_completed.call_args.kwargs["parent_run_id"] == "campaign-parent"
+
+    run_path = tmp_path / "published/task/tracked/run.json"
+    payload = record.model_copy(update={"tracking_run_id": None}).model_dump_json(indent=2)
+    run_path.write_text(payload + "\n", encoding="utf-8")
+    recovered = engine.verify_workspace("task/tracked")
+    assert recovered.tracking_run_id == "tracking-run-1"
+    assert tracker.log_completed.call_count == 2
+
+
 def test_isolated_engine_exact_replay_uses_worker_and_verifies_source(tmp_path: Path) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text("{}")
@@ -324,6 +373,43 @@ def test_isolated_engine_never_publishes_timed_out_output(tmp_path: Path) -> Non
     assert not (tmp_path / "published/task/trial").exists()
     outcome = tmp_path / "control/outcomes" / f"{spec.experiment_id}.json"
     assert WorkerOutcome.model_validate_json(outcome.read_text()).timed_out
+
+
+def test_isolated_engine_tracks_worker_failure_without_masking_it(tmp_path: Path) -> None:
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    runner = Mock(spec=DockerWorkerRunner)
+    runner.run.return_value = WorkerOutcome(
+        container_name="bounded-worker",
+        exit_code=124,
+        timed_out=True,
+        stdout="",
+        stderr="deadline exceeded",
+    )
+    tracker = Mock()
+    tracker.log_failed.return_value = "failed-run"
+    engine = IsolatedExperimentEngine(
+        tmp_path / "published",
+        runner=runner,
+        manifest_file=manifest,
+        cache_root=cache,
+        control_root=tmp_path / "control",
+        tracker=tracker,
+    )
+    spec = specification("task/failed", "linear")
+    with pytest.raises(IsolatedWorkerError):
+        engine.execute(spec, loaded_task(), parent_run_id="campaign-parent")
+    assert tracker.log_failed.call_count == 1
+    assert tracker.log_failed.call_args.kwargs["parent_run_id"] == "campaign-parent"
+
+    second = specification("task/tracking-fails", "linear")
+    tracker.log_failed.side_effect = RuntimeError("tracker unavailable")
+    with pytest.raises(IsolatedWorkerError):
+        engine.execute(second, loaded_task())
+    tracking_failure = tmp_path / "control/tracking-failures" / f"{second.experiment_id}.json"
+    assert "tracker unavailable" in tracking_failure.read_text(encoding="utf-8")
 
 
 def test_isolated_engine_rejects_unverified_success_output(tmp_path: Path) -> None:

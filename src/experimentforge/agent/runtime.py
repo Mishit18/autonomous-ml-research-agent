@@ -8,6 +8,7 @@ import tempfile
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from experimentforge.data.loader import LoadedTask, load_task
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
@@ -361,6 +362,7 @@ class ResearchRuntime:
         specs = [ExperimentSpec.model_validate(item) for item in state["candidate_specs"]]
         repaired = repair_specification(specs[index], diagnosis)
         payload = repaired.model_dump(mode="json")
+        payload["experiment_id"] = str(uuid4())
         payload["workspace"] = f"{repaired.workspace}-repair-{used + 1}"
         specs[index] = ExperimentSpec.model_validate(payload)
         _relative, campaign = self._campaign(state)

@@ -87,6 +87,12 @@ a parent run and each trial is a child run. Parameters, aggregate and fold metri
 workspace references, failures, and artifacts are recorded. The deterministic mock/CI path needs no
 external tracking service.
 
+The isolated operational engine performs tracking in the control plane after verifying and
+publishing worker artifacts. It writes the tracking run ID back to the local run manifest, backfills
+an interrupted registration during recovery, and uses experiment-ID deduplication to avoid creating
+duplicate MLflow runs across a crash window. Failed workers are registered without publishing their
+staging output.
+
 Candidate comparisons operate on identical `(repeat, fold)` pairs. Metric direction is normalized so
 positive deltas always favor the challenger, and seeded paired bootstrap intervals distinguish a
 clear improvement from an inconclusive score difference.

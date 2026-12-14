@@ -13,8 +13,9 @@ def test_mlflow_tracker_records_metrics_parameters_and_artifacts(tmp_path: Path)
     database_uri = f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}"
     tracker = MLflowTracker(database_uri, "test-experiment", artifacts.as_uri())
     parent_run_id = tracker.start_parent("study", {"purpose": "test"})
+    spec = specification("tracked")
     record = ExperimentEngine(tmp_path / "workspaces", tracker).execute(
-        specification("tracked"), loaded_task(), parent_run_id=parent_run_id
+        spec, loaded_task(), parent_run_id=parent_run_id
     )
     tracker.finish_parent(parent_run_id, "FINISHED", {"best_score": record.mean_score})
     assert record.tracking_run_id is not None
@@ -30,6 +31,11 @@ def test_mlflow_tracker_records_metrics_parameters_and_artifacts(tmp_path: Path)
         artifact.path for artifact in tracker.client.list_artifacts(record.tracking_run_id)
     }
     assert {"spec.json", "result.json", "state.json"}.issubset(artifact_names)
+    repeated_run_id = tracker.log_completed(
+        spec, record, tmp_path / "workspaces/tracked", parent_run_id
+    )
+    assert repeated_run_id == record.tracking_run_id
+    assert len(tracker.client.search_runs([tracker.experiment_id])) == 2
     second = MLflowTracker(database_uri, "test-experiment", artifacts.as_uri())
     assert second.experiment_id == tracker.experiment_id
 

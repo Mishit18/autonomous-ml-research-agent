@@ -1,0 +1,79 @@
+{
+  "experiment_name": "ExperimentForge",
+  "finished_runs": 5,
+  "matched_experiment_ids": 5,
+  "matched_metrics": 5,
+  "matched_model_families": 5,
+  "passed": true,
+  "runs": [
+    {
+      "experiment_id": "88864cf2-f34e-4cbb-99e1-d747a9704f0b",
+      "experiment_id_matches": true,
+      "mean_score": 6.84979777949128,
+      "metric": "rmse",
+      "metrics_match": true,
+      "model_family": "dummy",
+      "model_family_matches": true,
+      "status": "FINISHED",
+      "std_score": 0.4451124746342521,
+      "tracking_run_id": "2fedb6d1ed5642d1a3d9b2e5a6b343a1",
+      "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/baseline-dummy"
+    },
+    {
+      "experiment_id": "3855a5ee-cc23-41ce-ae45-09ead6568e6e",
+      "experiment_id_matches": true,
+      "mean_score": 4.687489955912394,
+      "metric": "rmse",
+      "metrics_match": true,
+      "model_family": "linear",
+      "model_family_matches": true,
+      "status": "FINISHED",
+      "std_score": 0.1843261212474842,
+      "tracking_run_id": "823f3747f4b8410bb7ffb355db3bcd3b",
+      "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/baseline-linear"
+    },
+    {
+      "experiment_id": "fce08a18-b9d6-49a0-bf78-9f9737fb7a5d",
+      "experiment_id_matches": true,
+      "mean_score": 1.5225987144850373,
+      "metric": "rmse",
+      "metrics_match": true,
+      "model_family": "hist_gradient_boosting",
+      "model_family_matches": true,
+      "status": "FINISHED",
+      "std_score": 0.12190660504414036,
+      "tracking_run_id": "d0c2eafae48e476da163c6feec3be336",
+      "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/candidate-01-hist_gradient_boosting"
+    },
+    {
+      "experiment_id": "792f86e9-9cee-4cd7-82a7-215214a9fe75",
+      "experiment_id_matches": true,
+      "mean_score": 1.3153001872677148,
+      "metric": "rmse",
+      "metrics_match": true,
+      "model_family": "extra_trees",
+      "model_family_matches": true,
+      "status": "FINISHED",
+      "std_score": 0.14889650146362432,
+      "tracking_run_id": "77cb4fed78ab4ee685ff86558f61de4e",
+      "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/candidate-02-extra_trees"
+    },
+    {
+      "experiment_id": "fae9a0bc-1f28-4a7e-9bff-2c6038972598",
+      "experiment_id_matches": true,
+      "mean_score": 1.3153001872677148,
+      "metric": "rmse",
+      "metrics_match": true,
+      "model_family": "extra_trees",
+      "model_family_matches": true,
+      "status": "FINISHED",
+      "std_score": 0.14889650146362432,
+      "tracking_run_id": "354971ba95f141fc99145deff3b3bf3f",
+      "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/replay-champion"
+    }
+  ],
+  "schema_version": 1,
+  "tracking_runs": 5,
+  "unique_tracking_ids": 5,
+  "workspace_runs": 5
+}

@@ -81,3 +81,7 @@ budgets are compiled deterministically and then validated before execution.
 Each candidate is one checkpointed loop iteration. Plan length, experiment count, repair count,
 graph steps, resources, and wall time remain bounded. Artifact-producing operations are idempotent:
 on recovery they verify and reuse an existing immutable run instead of overwriting or duplicating it.
+Operational runs are registered in the local MLflow-compatible SQLite store only after worker output
+passes digest verification. A published run missing its tracking ID is backfilled during recovery;
+the tracker deduplicates retries by immutable experiment ID. Worker failures are tracked from the
+confined staging directory and never cause unverified output to be published.

@@ -162,6 +162,7 @@ def test_operational_graph_diagnoses_repairs_and_retries_timeout(
 
     class FlakyEngine(ExperimentEngine):
         failed = False
+        failed_experiment_id = None
 
         def execute(
             self,
@@ -177,6 +178,7 @@ def test_operational_graph_diagnoses_repairs_and_retries_timeout(
                 and not self.failed
             ):
                 self.failed = True
+                self.failed_experiment_id = spec.experiment_id
                 raise TimeoutError("controlled candidate timed out")
             return super().execute(
                 spec,
@@ -221,6 +223,7 @@ def test_operational_graph_diagnoses_repairs_and_retries_timeout(
     assert any(event.node == "repair" for event in completed.audit_events)
     assert completed.candidate_specs[0].model_parameters["max_iter"] == 100
     assert "repair-1" in completed.candidate_specs[0].workspace
+    assert completed.candidate_specs[0].experiment_id != runtime.engine.failed_experiment_id
 
 
 def test_operational_graph_blocks_critical_target_copy_and_mode_mismatch(

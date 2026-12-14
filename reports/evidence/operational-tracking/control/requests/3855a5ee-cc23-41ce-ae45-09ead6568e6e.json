@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "spec": {
+    "experiment_id": "3855a5ee-cc23-41ce-ae45-09ead6568e6e",
+    "dataset": {
+      "suite": "OpenML-CTR23",
+      "task_id": 361235,
+      "dataset_id": 44957,
+      "dataset_version": 8,
+      "target": "sound_pressure",
+      "task_type": "regression",
+      "sha256": "27c5c925f7f81911e9bd4664bba3656d2558d9ba301a6a0a617fac4b5797117a"
+    },
+    "seed": 42,
+    "primary_metric": "rmse",
+    "model_family": "linear",
+    "model_parameters": {
+      "regularization": 1.0,
+      "max_iter": 2000
+    },
+    "numeric_imputer": "median",
+    "categorical_imputer": "most_frequent",
+    "categorical_encoder": "one_hot",
+    "scale_numeric": false,
+    "use_gpu": false,
+    "workspace": "campaigns/e491817b-f193-4edb-81ba-1130751d4762/baseline-linear",
+    "resources": {
+      "cpu_cores": 4,
+      "memory_gb": 8,
+      "timeout_seconds": 3600
+    }
+  },
+  "max_splits": 3
+}

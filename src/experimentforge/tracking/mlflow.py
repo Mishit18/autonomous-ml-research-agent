@@ -29,6 +29,18 @@ class MLflowTracker:
         )
 
     def _create_run(self, spec: ExperimentSpec, status: str, parent_run_id: str | None = None):  # type: ignore[no-untyped-def]
+        existing = self.client.search_runs(
+            [self.experiment_id],
+            filter_string=(
+                "tags.`experimentforge.experiment_id` = "
+                f"'{spec.experiment_id}'"
+            ),
+            max_results=2,
+        )
+        if len(existing) > 1:
+            raise RuntimeError("multiple tracking runs share one experiment ID")
+        if existing:
+            return existing[0]
         tags = {
             "experimentforge.status": status,
             "experimentforge.experiment_id": str(spec.experiment_id),

@@ -23,6 +23,7 @@ from experimentforge.execution.engine import (
     _atomic_write,
     _canonical_json,
 )
+from experimentforge.tracking.base import RunTracker
 
 
 class SandboxPolicyError(RuntimeError):
@@ -339,8 +340,6 @@ class DockerWorkerRunner:
 class IsolatedExperimentEngine:
     """ExperimentEngine-compatible facade that publishes only verified container output."""
 
-    tracker = None
-
     def __init__(
         self,
         workspace_root: Path,
@@ -349,6 +348,7 @@ class IsolatedExperimentEngine:
         manifest_file: Path,
         cache_root: Path,
         control_root: Path,
+        tracker: RunTracker | None = None,
     ) -> None:
         self.workspace_root = workspace_root.resolve()
         self.workspace_root.mkdir(parents=True, exist_ok=True)
@@ -356,12 +356,23 @@ class IsolatedExperimentEngine:
         self.manifest_file = manifest_file.resolve()
         self.cache_root = cache_root.resolve()
         self.control_root = control_root.resolve()
+        self.tracker = tracker
         self.control_root.mkdir(parents=True, exist_ok=True)
         if self.workspace_root.anchor.casefold() != self.control_root.anchor.casefold():
             raise SandboxPolicyError("control and workspace roots must share a filesystem")
         self._published = ExperimentEngine(self.workspace_root)
 
     def verify_workspace(self, relative: str) -> RunRecord:
+        record = self._published.verify_workspace(relative)
+        if self.tracker is None or record.tracking_run_id is not None:
+            return record
+        workspace = (self.workspace_root / relative).resolve()
+        spec = ExperimentSpec.model_validate_json(
+            (workspace / "spec.json").read_text(encoding="utf-8")
+        )
+        tracking_run_id = self.tracker.log_completed(spec, record, workspace)
+        tracked = record.model_copy(update={"tracking_run_id": tracking_run_id})
+        _atomic_write(workspace / "run.json", _canonical_json(tracked.model_dump(mode="json")))
         return self._published.verify_workspace(relative)
 
     def execute(
@@ -373,8 +384,6 @@ class IsolatedExperimentEngine:
         parent_run_id: str | None = None,
     ) -> RunRecord:
         del task
-        if parent_run_id is not None:
-            raise SandboxPolicyError("isolated engine does not accept an in-process tracker parent")
         destination = (self.workspace_root / spec.workspace).resolve()
         if not destination.is_relative_to(self.workspace_root):
             raise ExecutionPolicyError("resolved workspace escapes the configured root")
@@ -393,7 +402,29 @@ class IsolatedExperimentEngine:
         outcome_path.parent.mkdir(parents=True, exist_ok=True)
         outcome_path.write_text(outcome.model_dump_json(indent=2) + "\n", encoding="utf-8")
         if outcome.exit_code != 0 or outcome.timed_out:
-            raise IsolatedWorkerError(outcome)
+            error = IsolatedWorkerError(outcome)
+            if self.tracker is not None:
+                failure_workspace = (staging / spec.workspace).resolve()
+                if not failure_workspace.is_dir():
+                    failure_workspace = staging
+                try:
+                    self.tracker.log_failed(
+                        spec, error, failure_workspace, parent_run_id=parent_run_id
+                    )
+                except Exception as tracking_error:
+                    tracking_failure = self.control_root / "tracking-failures" / (
+                        f"{spec.experiment_id}.json"
+                    )
+                    _atomic_write(
+                        tracking_failure,
+                        _canonical_json(
+                            {
+                                "error_type": type(tracking_error).__name__,
+                                "message": str(tracking_error),
+                            }
+                        ),
+                    )
+            raise error
         staged_engine = ExperimentEngine(staging)
         staged_engine.verify_workspace(spec.workspace)
         source = (staging / spec.workspace).resolve()
@@ -408,6 +439,14 @@ class IsolatedExperimentEngine:
             if current == staging:
                 break
             current = current.parent
+        record = self._published.verify_workspace(spec.workspace)
+        if self.tracker is None:
+            return record
+        tracking_run_id = self.tracker.log_completed(
+            spec, record, destination, parent_run_id=parent_run_id
+        )
+        tracked = record.model_copy(update={"tracking_run_id": tracking_run_id})
+        _atomic_write(destination / "run.json", _canonical_json(tracked.model_dump(mode="json")))
         return self._published.verify_workspace(spec.workspace)
 
     def replay(

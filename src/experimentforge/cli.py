@@ -40,6 +40,7 @@ from experimentforge.evaluation.suite import (
     evaluate_repair_ablation,
     evaluate_suite,
 )
+from experimentforge.evaluation.tracking import evaluate_operational_tracking
 from experimentforge.execution.engine import ExperimentEngine
 from experimentforge.execution.sandbox import (
     DockerWorkerPolicy,
@@ -120,6 +121,8 @@ def _operational_runtime(
     control_root: Path,
     worker_image: str,
     reasoning_provider: str,
+    mlflow_database: Path,
+    mlflow_artifacts: Path,
 ) -> ResearchRuntime:
     provider: ReasoningProvider
     if reasoning_provider == "ollama":
@@ -175,6 +178,7 @@ def _operational_runtime(
             manifest_file=manifest_path,
             cache_root=cache,
             control_root=control_root,
+            tracker=_tracker(mlflow_database, mlflow_artifacts),
         ),
         reasoning_provider=provider,
         reasoning_provider_name=reasoning_provider,
@@ -194,6 +198,8 @@ def agent_start(
     control_root: Path = Path("artifacts/agent-worker-control"),
     worker_image: str = "experimentforge-worker:dev",
     reasoning_provider: str = "ollama",
+    mlflow_database: Path = Path("artifacts/control/mlflow.db"),
+    mlflow_artifacts: Path = Path("artifacts/mlflow"),
 ) -> None:
     """Start a checkpointed bounded research workflow."""
     initial = CampaignState(
@@ -210,6 +216,8 @@ def agent_start(
             control_root=control_root,
             worker_image=worker_image,
             reasoning_provider=reasoning_provider,
+            mlflow_database=mlflow_database,
+            mlflow_artifacts=mlflow_artifacts,
         )
         if operational
         else None
@@ -246,6 +254,8 @@ def agent_resume(
     control_root: Path = Path("artifacts/agent-worker-control"),
     worker_image: str = "experimentforge-worker:dev",
     reasoning_provider: str = "ollama",
+    mlflow_database: Path = Path("artifacts/control/mlflow.db"),
+    mlflow_artifacts: Path = Path("artifacts/mlflow"),
 ) -> None:
     """Resume a paused campaign, optionally recording independent approval."""
     runtime = (
@@ -256,6 +266,8 @@ def agent_resume(
             control_root=control_root,
             worker_image=worker_image,
             reasoning_provider=reasoning_provider,
+            mlflow_database=mlflow_database,
+            mlflow_artifacts=mlflow_artifacts,
         )
         if operational
         else None
@@ -770,6 +782,24 @@ def report_operations(
 ) -> None:
     """Verify a worker run and report latency, utilization, resources, and hosted cost."""
     report = build_operational_metrics_report(workspace_root, workspace, outcome)
+    _write_json(output, report.model_dump(mode="json"))
+    typer.echo(report.model_dump_json(indent=2))
+    if not report.passed:
+        raise typer.Exit(code=1)
+
+
+@app.command("verify-tracking")
+def verify_tracking(
+    workspace_root: Path,
+    database: Path,
+    output: Path = Path("artifacts/evaluation/tracking-v1.json"),
+    experiment_name: str = "ExperimentForge",
+) -> None:
+    """Cross-verify immutable run artifacts with the MLflow-compatible SQLite store."""
+    tracking_uri = f"sqlite:///{database.resolve().as_posix()}"
+    report = evaluate_operational_tracking(
+        workspace_root, tracking_uri, experiment_name=experiment_name
+    )
     _write_json(output, report.model_dump(mode="json"))
     typer.echo(report.model_dump_json(indent=2))
     if not report.passed:

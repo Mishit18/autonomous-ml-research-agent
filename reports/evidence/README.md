@@ -126,3 +126,9 @@ in `2.9947 s`, sampled maximum CPU `128.78%` under two allocated cores, sampled 
 `83,246,448` bytes under 2 GiB, and used USD `0` hosted cost. The report verifies every run digest
 and confirms all resource ceilings.
 
+`operational-tracking/tracking-v1.json` cross-verifies a second complete operational campaign
+against its local MLflow-compatible store. All five isolated runs (two baselines, two challengers,
+and the champion replay) are finished, have unique tracking IDs, and match their digest-verified
+workspace experiment IDs, model families, means, and standard deviations. The detailed per-run
+export makes the evidence inspectable without committing the transient SQLite control database.
+

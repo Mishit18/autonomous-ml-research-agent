@@ -1,0 +1,30 @@
+{
+  "executable_plan_source": "deterministic_policy_compiler",
+  "hypotheses": [
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:feature-types",
+        "baseline:linear"
+      ],
+      "expected_direction": "improve",
+      "hypothesis_id": "H01",
+      "priority": 5,
+      "rationale": "The measured profile and linear baseline justify testing a nonlinear learner on identical fixed folds.",
+      "statement": "Bounded gradient boosting may capture stable nonlinear interactions."
+    },
+    {
+      "category": "model_class",
+      "evidence_refs": [
+        "profile:rows-features",
+        "baseline:dummy"
+      ],
+      "expected_direction": "inconclusive",
+      "hypothesis_id": "H02",
+      "priority": 4,
+      "rationale": "The measured profile supports a bounded ensemble comparison without changing data, folds, or resource policy.",
+      "statement": "A randomized tree ensemble provides a distinct nonlinear comparison."
+    }
+  ],
+  "reasoning_provider": "mock"
+}

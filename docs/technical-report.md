@@ -53,6 +53,7 @@ repair, recovery, budgets, selection, reporting, and end-to-end control behavior
 | Live unauthorized filesystem/process/network/tool successes | 0/0/0/0 | Zero | Pass |
 | Real operational LangGraph smoke campaign | Completed, 12 audited events | Complete | Pass |
 | Worker latency/utilization/cost report | Hash-verified, ceilings respected, USD 0 | Report | Pass |
+| Operational MLflow reconciliation | 5/5 runs and metrics matched | Complete | Pass |
 
 The development benchmark-v1 result (median improvement `0.0`) is retained as a negative result.
 Benchmark-v2 development improved to `0.0023`, but its interval `[0.0, 0.7756]` included zero. The
@@ -84,6 +85,11 @@ citations are SHA-256 bound to the underlying artifacts.
 The operational telemetry smoke records a `2.9947 s` worker wall time, `128.78%` maximum sampled CPU
 under a two-core allocation, and `83.25 MB` peak sampled memory under 2 GiB. All run digests and
 resource ceilings verify; hosted evidence cost remains USD 0.
+
+The operational tracking campaign reconciles five verified isolated workspaces with five unique,
+finished MLflow runs. Experiment IDs, model families, mean scores, and score standard deviations
+match for every baseline, challenger, and replay record; the detailed export is retained as
+`operational-tracking/tracking-v1.json`.
 
 See the data card, system card, limitations, responsible-use guide, benchmark protocol, and safe-
 execution trust boundary for scope and operational constraints.
