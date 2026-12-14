@@ -35,6 +35,8 @@ experimentforge profile-task 125920
 experimentforge run-baseline 125920 --family linear --max-splits 1
 experimentforge optimize-task 361235 hist_gradient_boosting airfoil-study --trials 4 --max-splits 3
 experimentforge execute-experiment 361235 mlp airfoil-mlp --parameters '{"max_epochs":10}' --max-splits 1
+docker build -f docker/worker.Dockerfile -t experimentforge-worker:dev .
+experimentforge execute-isolated 361235 linear airfoil-isolated artifacts/isolated-run --max-splits 1
 experimentforge compare-runs baseline.json challenger.json comparison.json
 ```
 

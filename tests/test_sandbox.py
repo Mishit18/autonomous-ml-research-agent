@@ -1,0 +1,139 @@
+from pathlib import Path
+from subprocess import CompletedProcess, TimeoutExpired
+from unittest.mock import Mock
+
+import pytest
+
+from experimentforge.domain.models import DatasetRef, ExperimentResources, ExperimentSpec, TaskType
+from experimentforge.execution.sandbox import (
+    DockerWorkerPolicy,
+    DockerWorkerRunner,
+    SandboxPolicyError,
+    WorkerRequest,
+    build_docker_command,
+)
+
+
+def request(timeout: int = 10) -> WorkerRequest:
+    return WorkerRequest(
+        spec=ExperimentSpec(
+            dataset=DatasetRef(
+                suite="OpenML-CC18",
+                task_id=1,
+                dataset_id=2,
+                dataset_version=1,
+                target="class",
+                task_type=TaskType.BINARY,
+                sha256="a" * 64,
+            ),
+            primary_metric="roc_auc",
+            model_family="linear",
+            workspace="run",
+            resources=ExperimentResources(cpu_cores=2, memory_gb=3, timeout_seconds=timeout),
+        ),
+        max_splits=1,
+    )
+
+
+def paths(tmp_path: Path) -> tuple[Path, Path, Path, Path]:
+    request_file = tmp_path / "request.json"
+    manifest = tmp_path / "manifest.json"
+    request_file.write_text("{}")
+    manifest.write_text("{}")
+    cache = tmp_path / "cache"
+    output = tmp_path / "output"
+    cache.mkdir()
+    output.mkdir()
+    return request_file, manifest, cache, output
+
+
+def test_compiled_container_is_networkless_nonroot_and_bounded(tmp_path: Path) -> None:
+    request_file, manifest, cache, output = paths(tmp_path)
+    name, command = build_docker_command(
+        request(),
+        request_file=request_file,
+        manifest_file=manifest,
+        cache_root=cache,
+        output_root=output,
+        policy=DockerWorkerPolicy(image="worker@sha256:" + "b" * 64),
+    )
+    assert name.startswith("experimentforge-")
+    assert command[:2] == ["docker", "run"]
+    for required in (
+        "none",
+        "--read-only",
+        "ALL",
+        "no-new-privileges:true",
+        "65532:65532",
+        "3g",
+        "2",
+        "nofile=1024:1024",
+        "HOME=/tmp",
+    ):
+        assert required in command
+    assert not any("/var/run/docker.sock" in argument for argument in command)
+    assert any("dst=/data/cache,readonly" in argument for argument in command)
+
+
+def test_gpu_request_exposes_only_first_device(tmp_path: Path) -> None:
+    request_file, manifest, cache, output = paths(tmp_path)
+    gpu_request = request().model_copy(
+        update={"spec": request().spec.model_copy(update={"model_family": "mlp", "use_gpu": True})}
+    )
+    _name, command = build_docker_command(
+        gpu_request,
+        request_file=request_file,
+        manifest_file=manifest,
+        cache_root=cache,
+        output_root=output,
+        policy=DockerWorkerPolicy(),
+    )
+    assert command[command.index("--gpus") + 1] == "device=0"
+
+
+def test_policy_rejects_injection_and_nonempty_output(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        DockerWorkerPolicy(image="worker; touch escaped")
+    request_file, manifest, cache, output = paths(tmp_path)
+    (output / "existing").write_text("no overwrite")
+    with pytest.raises(SandboxPolicyError, match="must be empty"):
+        build_docker_command(
+            request(),
+            request_file=request_file,
+            manifest_file=manifest,
+            cache_root=cache,
+            output_root=output,
+            policy=DockerWorkerPolicy(),
+        )
+
+
+def test_runner_returns_process_result(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _request_file, manifest, cache, output = paths(tmp_path)
+    run = Mock(return_value=CompletedProcess([], 0, "ok", ""))
+    monkeypatch.setattr("experimentforge.execution.sandbox.subprocess.run", run)
+    result = DockerWorkerRunner(DockerWorkerPolicy()).run(
+        request(),
+        control_root=tmp_path / "control",
+        manifest_file=manifest,
+        cache_root=cache,
+        output_root=output,
+    )
+    assert result.exit_code == 0
+    assert result.stdout == "ok"
+    assert run.call_args.kwargs["shell"] is False
+
+
+def test_runner_kills_timed_out_container(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _request_file, manifest, cache, output = paths(tmp_path)
+    run = Mock(side_effect=[TimeoutExpired(["docker"], 10), CompletedProcess([], 0, "", "")])
+    monkeypatch.setattr("experimentforge.execution.sandbox.subprocess.run", run)
+    result = DockerWorkerRunner(DockerWorkerPolicy()).run(
+        request(),
+        control_root=tmp_path / "control",
+        manifest_file=manifest,
+        cache_root=cache,
+        output_root=output,
+    )
+    assert result.timed_out
+    assert result.exit_code == 124
+    assert run.call_args_list[1].args[0][1] == "kill"

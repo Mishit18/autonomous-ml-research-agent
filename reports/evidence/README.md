@@ -54,3 +54,9 @@ The local MLflow database is intentionally excluded from Git. It was queried aft
 contained one finished study parent, four finished child trials sharing its parent ID, and a separate
 finished linear reference run. Trial artifacts and the statistical comparison are committed here.
 
+## Isolated worker evidence
+
+`isolated/` contains a successful Linux-container replay of task 361235 and a live boundary probe.
+The isolated linear run exactly matches the native `4.8696986295` RMSE reference while using a
+non-root, network-disabled, capability-free, read-only-root worker with enforced resource limits.
+

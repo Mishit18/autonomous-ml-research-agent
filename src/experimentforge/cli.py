@@ -23,8 +23,14 @@ from experimentforge.data.openml import (
     verify_cached_manifest,
     write_manifest,
 )
-from experimentforge.domain.models import DatasetRef, ExperimentSpec, TaskType
+from experimentforge.domain.models import (
+    DatasetRef,
+    ExperimentResources,
+    ExperimentSpec,
+    TaskType,
+)
 from experimentforge.execution.engine import ExperimentEngine
+from experimentforge.execution.sandbox import DockerWorkerPolicy, DockerWorkerRunner, WorkerRequest
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
 from experimentforge.research.baselines import run_baseline
 from experimentforge.research.comparison import compare_results, result_from_mapping
@@ -243,6 +249,54 @@ def execute_experiment(
     engine = ExperimentEngine(workspace_root, _tracker(mlflow_database, mlflow_artifacts))
     record = engine.execute(spec, loaded, max_splits=max_splits)
     typer.echo(record.model_dump_json(indent=2))
+
+
+@app.command("execute-isolated")
+def execute_isolated(
+    task_id: int,
+    family: str,
+    workspace: str,
+    output_root: Path,
+    parameters: str = typer.Option("{}", help="JSON object of bounded model parameters"),
+    max_splits: int | None = typer.Option(None, min=1),
+    use_gpu: bool = typer.Option(False, help="Expose only NVIDIA GPU 0 to an MLP worker"),
+    cpu_cores: int = typer.Option(4, min=1, max=32),
+    memory_gb: int = typer.Option(8, min=1, max=64),
+    timeout_seconds: int = typer.Option(3_600, min=10, max=86_400),
+    image: str = typer.Option("experimentforge-worker:dev"),
+    manifest_path: Path = Path("data/manifests/benchmark-v1.json"),
+    cache: Path = Path("data/cache"),
+    control_root: Path = Path("artifacts/worker-requests"),
+) -> None:
+    """Execute one specification inside the network-disabled Docker worker."""
+    decoded_parameters = json.loads(parameters)
+    if not isinstance(decoded_parameters, dict):
+        raise typer.BadParameter("parameters must decode to a JSON object")
+    entry = _manifest_entry(_read_manifest(manifest_path), task_id)
+    spec = ExperimentSpec(
+        dataset=_dataset_ref(entry),
+        primary_metric=_primary_metric(entry.task_type),  # type: ignore[arg-type]
+        model_family=family,  # type: ignore[arg-type]
+        model_parameters=decoded_parameters,
+        use_gpu=use_gpu,
+        workspace=workspace,
+        resources=ExperimentResources(
+            cpu_cores=cpu_cores,
+            memory_gb=memory_gb,
+            timeout_seconds=timeout_seconds,
+        ),
+    )
+    output_root.mkdir(parents=True, exist_ok=True)
+    outcome = DockerWorkerRunner(DockerWorkerPolicy(image=image)).run(
+        WorkerRequest(spec=spec, max_splits=max_splits),
+        control_root=control_root,
+        manifest_file=manifest_path,
+        cache_root=cache,
+        output_root=output_root,
+    )
+    typer.echo(outcome.model_dump_json(indent=2))
+    if outcome.exit_code != 0:
+        raise typer.Exit(code=outcome.exit_code)
 
 
 @app.command("optimize-task")

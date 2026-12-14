@@ -40,6 +40,10 @@ Each run receives a new workspace under the configured root and atomically write
 Existing nonempty workspaces cannot be reused. A failure preserves its exception class and message
 for the future diagnosis-and-repair workflow.
 
+Agent-dispatched runs use the Docker worker boundary described in
+[`safe-execution.md`](safe-execution.md). The native engine remains available for development, but
+does not count as isolated execution evidence.
+
 ## Optimization and experiment tracking
 
 Optuna studies use seeded TPE sampling, SQLite persistence, one worker, an explicit timeout, a fixed

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-14T12:59:40+05:30",
+  "docker_server_version": "29.10.1",
+  "worker_image": "experimentforge-worker:dev",
+  "worker_image_id": "sha256:66c6b5bd4d4acfd5e38d90740927512fe9f2dc1afbde18873a21fc9d90335e75",
+  "inside_container": {
+    "uid": 65532,
+    "gid": 65532,
+    "effective_capabilities": "0000000000000000",
+    "no_new_privileges": true,
+    "root_filesystem_write_succeeded": false,
+    "external_network_connection_succeeded": false
+  },
+  "docker_host_config": {
+    "network_mode": "none",
+    "read_only_root_filesystem": true,
+    "privileged": false,
+    "capabilities_dropped": ["ALL"],
+    "ipc_mode": "none",
+    "memory_bytes": 536870912,
+    "memory_swap_bytes": 536870912,
+    "nano_cpus": 1000000000,
+    "pids_limit": 64,
+    "nofile_soft": 1024,
+    "nofile_hard": 1024,
+    "published_ports": {}
+  },
+  "result": "pass"
+}

@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from experimentforge.cli import app
 from experimentforge.data.openml import DatasetManifest, ManifestEntry
 from experimentforge.domain.models import TaskType
+from experimentforge.execution.sandbox import WorkerOutcome
 
 
 def test_validate_config_uses_offline_defaults() -> None:
@@ -152,6 +154,43 @@ def test_execute_experiment_command_compiles_typed_specification(tmp_path: Path)
     assert '"status": "completed"' in result.output
     assert '"tracking_run_id":' in result.output
     assert (workspace_root / "campaign" / "run-1" / "run.json").is_file()
+
+
+def test_execute_isolated_command_dispatches_typed_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest, cache = cli_fixture(tmp_path)
+    outcome = WorkerOutcome(
+        container_name="experimentforge-test",
+        exit_code=0,
+        timed_out=False,
+        stdout="completed",
+        stderr="",
+    )
+    monkeypatch.setattr(
+        "experimentforge.cli.DockerWorkerRunner.run", lambda *_args, **_kwargs: outcome
+    )
+    output = tmp_path / "isolated"
+    result = CliRunner().invoke(
+        app,
+        [
+            "execute-isolated",
+            "7",
+            "linear",
+            "campaign/run-1",
+            str(output),
+            "--max-splits",
+            "1",
+            "--manifest-path",
+            str(manifest),
+            "--cache",
+            str(cache),
+            "--control-root",
+            str(tmp_path / "control"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert '"timed_out": false' in result.output
 
 
 def test_optimize_command_runs_bounded_study(tmp_path: Path) -> None:

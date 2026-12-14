@@ -1,0 +1,56 @@
+# Safe execution trust boundary
+
+ExperimentForge treats model fitting as untrusted computation even though experiment plans are
+typed. Dataset acquisition and orchestration run in the control plane. A worker receives only one
+immutable request, the pinned manifest, the verified dataset cache, and an empty output root.
+
+## Enforced container boundary
+
+`experimentforge execute-isolated` compiles a validated `ExperimentSpec` into a Docker argument
+vector. It never builds a shell command and never accepts arbitrary programs or arguments from the
+planner. The worker container is launched with:
+
+- `--network none` and no Docker socket;
+- a read-only root filesystem and a `noexec,nosuid,nodev` temporary filesystem;
+- all Linux capabilities dropped and `no-new-privileges` enabled;
+- fixed non-root identity `65532:65532`;
+- CPU, memory, memory-plus-swap, PID, open-file, and wall-time ceilings;
+- IPC disabled;
+- the request, manifest, and dataset cache mounted read-only;
+- exactly one writable output mount;
+- an allowlisted Python module as the worker entrypoint.
+
+On timeout the controller addresses the container by its experiment-derived name and kills it. The
+result records exit code `124` and `timed_out=true`. Existing nonempty output roots fail closed, so a
+retry cannot silently overwrite evidence.
+
+GPU access is absent by default. A validated MLP specification with `use_gpu=true` adds only
+`--gpus device=0`. Campaign policy separately limits concurrent GPU work to one job.
+
+## Worker responsibilities
+
+The worker parses the typed request again, resolves its task to exactly one pinned manifest entry,
+loads only the checksum-pinned cache, and delegates to the allowlisted experiment compiler. It has
+no acquisition code path and cannot reach OpenML because its network namespace has no interfaces
+other than loopback.
+
+The image runs as non-root and is based on a digest-pinned Python image. The CPU image installs the
+official PyTorch 2.5.1 CPU wheel explicitly, avoiding accidental CUDA runtime downloads. The build
+context excludes Git history, tests, reports, artifacts, virtual environments, and raw data caches.
+
+## Explicit non-goals
+
+The Python process is not presented as a security sandbox. Native execution via
+`execute-experiment` is a development convenience and does not satisfy the isolated-worker gate.
+Release benchmarks and agent-dispatched work must use `execute-isolated` or the equivalent Compose
+worker configuration.
+
+## Verification status
+
+Unit and policy tests verify the exact argument vector, shell prohibition, path preconditions,
+timeout kill behavior, GPU scoping, typed worker parsing, and artifact production. A live Docker
+probe additionally demonstrated network denial, non-root identity, zero effective capabilities,
+`no-new-privileges`, root-filesystem immutability, configured resource ceilings, and clean CPU
+execution with exact score agreement. Its machine-readable evidence is under
+`reports/evidence/isolated/`. The final locked policy suite must repeat these checks across the
+release environment and add injected filesystem, process, network, and tool violations.
