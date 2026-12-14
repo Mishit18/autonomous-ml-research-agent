@@ -21,3 +21,4 @@ jobs:
       - run: mypy
       - run: pytest --cov --cov-report=term-missing
       - run: experimentforge validate-config
+      - run: experimentforge validate-manifest

@@ -29,6 +29,9 @@ dev = [
 [project.scripts]
 experimentforge = "experimentforge.cli:app"
 
+[tool.hatch.build]
+include = ["src/experimentforge/**/*.py", "src/experimentforge/py.typed"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/experimentforge"]
 
