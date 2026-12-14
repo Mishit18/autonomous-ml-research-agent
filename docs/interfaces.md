@@ -53,6 +53,25 @@ semantic harness, which is appropriate for offline UI/CI demonstrations but is n
 real model-fitting campaign. Operational CLI start/resume requires `--operational` and reconstructs
 the isolated runtime from manifest, cache, artifact-root, control-root, and worker-image options.
 
+For a native operational API, first materialize and checksum-verify the public cache and build or
+pin the worker image, then set the validated runtime environment before starting the service:
+
+```powershell
+$env:EXPERIMENTFORGE_OPERATIONAL_ENABLED = "true"
+$env:EXPERIMENTFORGE_OPERATIONAL_REASONING_PROVIDER = "mock" # or ollama
+$env:EXPERIMENTFORGE_OPERATIONAL_WORKER_IMAGE = "sha256:<immutable-image-id>"
+$env:EXPERIMENTFORGE_OPERATIONAL_MANIFEST_PATH = "data/manifests/benchmark-v1.json"
+$env:EXPERIMENTFORGE_OPERATIONAL_CACHE_ROOT = "data/cache"
+experimentforge-api
+```
+
+`/health` reports `execution_mode` so operators can distinguish the semantic smoke harness from an
+operational model-fitting service. Operational startup reconstructs the Docker runner, local
+MLflow store, and reasoning adapter from validated settings; none of those live objects enter a
+checkpoint. The CPU Compose smoke intentionally remains semantic and does not mount the host Docker
+socket into the API container. This preserves the worker trust boundary while native API/CLI mode
+uses the local Docker daemon explicitly.
+
 Every response carries an `X-Trace-ID`. A caller-supplied value is preserved when it is non-empty
 and no longer than 128 characters; otherwise the API creates a UUID. Prometheus labels use route
 templates rather than concrete campaign or artifact identifiers, preventing unbounded metric

@@ -21,3 +21,39 @@ class MockProvider:
 
 class HealthResponse(BaseModel):
     status: str
+
+
+def default_planning_fixture() -> Mapping[str, Any]:
+    """Deterministic planning advice shared by offline CLI, API, and CI paths."""
+    return {
+        "hypotheses": [
+            {
+                "hypothesis_id": "H01",
+                "category": "model_class",
+                "statement": (
+                    "Bounded gradient boosting may capture stable nonlinear interactions."
+                ),
+                "rationale": (
+                    "The measured profile and linear baseline justify testing a nonlinear "
+                    "learner on identical fixed folds."
+                ),
+                "expected_direction": "improve",
+                "evidence_refs": ["profile:feature-types", "baseline:linear"],
+                "priority": 5,
+            },
+            {
+                "hypothesis_id": "H02",
+                "category": "model_class",
+                "statement": (
+                    "A randomized tree ensemble provides a distinct nonlinear comparison."
+                ),
+                "rationale": (
+                    "The measured profile supports a bounded ensemble comparison without "
+                    "changing data, folds, or resource policy."
+                ),
+                "expected_direction": "inconclusive",
+                "evidence_refs": ["profile:rows-features", "baseline:dummy"],
+                "priority": 4,
+            },
+        ]
+    }

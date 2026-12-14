@@ -27,6 +27,7 @@ def test_health_and_campaign_lifecycle_with_sse(tmp_path: Path) -> None:
     api = client(tmp_path)
     health = api.get("/health", headers={"x-trace-id": "test-trace"})
     assert health.json()["status"] == "ok"
+    assert health.json()["execution_mode"] == "semantic"
     assert health.headers["x-trace-id"] == "test-trace"
     created = api.post(
         "/campaigns",
@@ -90,6 +91,21 @@ def test_api_can_run_the_real_artifact_backed_research_graph(
     assert payload["status"] == "completed"
     assert payload["replay_verified"] is True
     assert (artifacts / payload["report_ref"]).is_file()
+
+
+def test_api_environment_factory_enables_explicit_operational_mode(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    monkeypatch.setenv("EXPERIMENTFORGE_OPERATIONAL_ENABLED", "true")  # type: ignore[attr-defined]
+    monkeypatch.setenv(  # type: ignore[attr-defined]
+        "EXPERIMENTFORGE_OPERATIONAL_ARTIFACT_ROOT", str(tmp_path / "artifacts")
+    )
+    runtime = object()
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        api_module, "build_operational_runtime", lambda _settings: runtime
+    )
+    api = TestClient(api_module.create_app_from_environment())
+    assert api.get("/health").json()["execution_mode"] == "operational"
 
 
 def test_missing_campaign_and_invalid_approval_return_http_errors(tmp_path: Path) -> None:

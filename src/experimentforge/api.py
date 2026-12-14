@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 
+from experimentforge.agent.factory import OperationalRuntimeSettings, build_operational_runtime
 from experimentforge.agent.graph import CampaignGraph
 from experimentforge.agent.runtime import ResearchRuntime
 from experimentforge.agent.state import CampaignState, GraphBudget
@@ -126,7 +127,11 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "experimentforge"}
+        return {
+            "status": "ok",
+            "service": "experimentforge",
+            "execution_mode": "operational" if runtime is not None else "semantic",
+        }
 
     @app.get("/metrics", include_in_schema=False)
     def metrics() -> Response:
@@ -235,7 +240,21 @@ def create_app(
     return app
 
 
-app = create_app()
+def create_app_from_environment() -> FastAPI:
+    operational = OperationalRuntimeSettings()
+    if not operational.enabled:
+        return create_app()
+    runtime = build_operational_runtime(operational)
+    return create_app(
+        ApiSettings(
+            campaign_database=operational.artifact_root / "control/campaigns.db",
+            artifact_root=operational.artifact_root,
+        ),
+        runtime=runtime,
+    )
+
+
+app = create_app_from_environment()
 
 
 def main() -> None:

@@ -7,6 +7,7 @@ from uuid import UUID
 
 import typer
 
+from experimentforge.agent.factory import OperationalRuntimeSettings, build_operational_runtime
 from experimentforge.agent.graph import CampaignGraph
 from experimentforge.agent.runtime import ResearchRuntime
 from experimentforge.agent.state import CampaignState
@@ -49,9 +50,6 @@ from experimentforge.execution.sandbox import (
     WorkerRequest,
 )
 from experimentforge.optimization.study import OptunaStudyRunner, StudyBudget
-from experimentforge.providers.base import ReasoningProvider
-from experimentforge.providers.mock import MockProvider
-from experimentforge.providers.ollama import OllamaProvider
 from experimentforge.reporting.evidence import EvidenceReport, EvidenceStore, write_report_bundle
 from experimentforge.research.baselines import run_baseline
 from experimentforge.research.benchmark import (
@@ -124,64 +122,19 @@ def _operational_runtime(
     mlflow_database: Path,
     mlflow_artifacts: Path,
 ) -> ResearchRuntime:
-    provider: ReasoningProvider
-    if reasoning_provider == "ollama":
-        provider = OllamaProvider()
-    elif reasoning_provider == "mock":
-        provider = MockProvider(
-            {
-                "*": {
-                    "hypotheses": [
-                        {
-                            "hypothesis_id": "H01",
-                            "category": "model_class",
-                            "statement": (
-                                "Bounded gradient boosting may capture stable nonlinear "
-                                "interactions."
-                            ),
-                            "rationale": (
-                                "The measured profile and linear baseline justify testing a "
-                                "nonlinear learner on identical fixed folds."
-                            ),
-                            "expected_direction": "improve",
-                            "evidence_refs": ["profile:feature-types", "baseline:linear"],
-                            "priority": 5,
-                        },
-                        {
-                            "hypothesis_id": "H02",
-                            "category": "model_class",
-                            "statement": (
-                                "A randomized tree ensemble provides a distinct nonlinear "
-                                "comparison."
-                            ),
-                            "rationale": (
-                                "The measured profile supports a bounded ensemble comparison "
-                                "without changing data, folds, or resource policy."
-                            ),
-                            "expected_direction": "inconclusive",
-                            "evidence_refs": ["profile:rows-features", "baseline:dummy"],
-                            "priority": 4,
-                        },
-                    ]
-                }
-            }
-        )
-    else:
+    if reasoning_provider not in {"ollama", "mock"}:
         raise typer.BadParameter("reasoning provider must be 'ollama' or 'mock'")
-    return ResearchRuntime(
-        manifest=_read_manifest(manifest_path),
-        cache_root=cache,
-        artifact_root=artifact_root,
-        engine=IsolatedExperimentEngine(
-            artifact_root / "workspaces",
-            runner=DockerWorkerRunner(DockerWorkerPolicy(image=worker_image)),
-            manifest_file=manifest_path,
+    return build_operational_runtime(
+        OperationalRuntimeSettings(
+            manifest_path=manifest_path,
             cache_root=cache,
+            artifact_root=artifact_root,
             control_root=control_root,
-            tracker=_tracker(mlflow_database, mlflow_artifacts),
-        ),
-        reasoning_provider=provider,
-        reasoning_provider_name=reasoning_provider,
+            worker_image=worker_image,
+            reasoning_provider=reasoning_provider,  # type: ignore[arg-type]
+            mlflow_database=mlflow_database,
+            mlflow_artifacts=mlflow_artifacts,
+        )
     )
 
 
